@@ -1,212 +1,332 @@
-# Script v3: Azure AI Foundry + Backstage
+# Guion · Azure AI Foundry + Backstage
 
-Ronda 3. Responde al feedback: más técnico, menos ventas, con demo en vivo en Azure Cloud Lab. Sustituye a la v2: los ids antiguos se indican cuando se reutilizan.
+**Sesión:** jueves 3 de diciembre de 2026, 19:00 CET. Azure Cloud Lab + Sevilla DotNet. 60 min.
+**Deck:** 36 diapositivas en 8 capítulos (`deck/src/show/talk.ts`). Tres demos en vivo.
+**Estado del laboratorio:** 29 de noviembre de 2026, verificado contra Azure y GitHub.
 
-**Thesis:** Habilitar IA en un proyecto tiene que costar un formulario, no un ticket. Backstage lo pide, el AI Gateway lo mide y Foundry lo ejecuta, y todo queda versionado en un repositorio.
-**Audience:** Azure Cloud Lab: gente técnica de Azure, DevOps y plataforma. Quieren ver recursos reales, código y demos, no definiciones. Nivel medio.
-**Time:** 60 min. Tres demos en vivo. ~22 diapositivas, con más tiempo en demo que en diapositivas.
-**Arc:** antes (sin autoservicio) > ahora (con autoservicio) > el mapa con el AI Gateway en el centro > qué aprovisiona Backstage > qué ofrece cada pieza > demos en Azure > después (día 2) > cierre.
+**Tesis:** habilitar IA en un proyecto tiene que costar un formulario, no un ticket. Backstage lo
+pide, el AI Gateway lo mide y Foundry lo ejecuta; y el entorno se levanta y se destruye por
+pipeline, no a mano.
 
----
+**Vocabulario, que aquí se juega media charla:**
 
-## Cambios respecto a la v2
-
-- Se quita el bloque "por qué ahora" y la tesis genérica: sobra ventas. Entra directamente una historia animada.
-- Nueva diapositiva animada de antes y ahora (storytelling): el mismo desarrollador pide IA para su proyecto, primero sin autoservicio y luego con él.
-- El mapa de arquitectura pone el AI Gateway en el centro y separa dos flujos: el de aprovisionamiento (Backstage crea todo) y el de ejecución (la app llama al gateway).
-- Una diapositiva por pieza con "qué ofrece" y "cómo habilita", cada una enlazada a una demo en Azure.
-- El texto de las diapositivas sube de tamaño: menos texto por diapositiva y letra más grande.
-- Se añade el caso "después": qué pasa el día 2, cuando el décimo equipo y las actualizaciones de la plantilla.
-
----
-
-## 01 · cover (cover)
-**Says:** Azure AI Foundry + Backstage: IA para tu proyecto en un formulario.
-**Why here:** abre con la promesa técnica y concreta, sin contexto de mercado.
-**Spoken:** Quién soy en diez segundos. Hoy no hay diapositivas largas: hay tres demos en Azure y un repo.
-
-## 02 · before-after (story, animada)
-**Says:** El mismo desarrollador pide IA para su proyecto. Antes: un ticket y siete esperas. Ahora: un formulario.
-**Why here:** es la historia que da sentido al resto. Se ve el coste de no tener plataforma antes de ver la plataforma.
-**Spoken:** Carril de arriba, sin autoservicio: ticket, espera por el recurso de Foundry, espera por la cuota, clave enviada por chat, red abierta a mano, nadie sabe quién gasta. Carril de abajo, con autoservicio: formulario, repo, gate, desplegado. La animación recorre los dos carriles a la vez.
-(unverified: el número de pasos y de esperas del carril "antes" son los de un proceso típico; hay que ajustarlos a tu experiencia. No ponemos días ni horas si no se han medido.)
-
-## 03 · three-pieces (diagram, animado)
-**Says:** Tres piezas y un camino: Backstage pide, el AI Gateway mide, Foundry ejecuta.
-**Why here:** presenta el reparto de roles antes de abrir cada pieza.
-**Spoken:** Una frase por pieza. Backstage: dónde el desarrollador pide y se registra quién es dueño. AI Gateway: por dónde pasa cada petición. Foundry: dónde viven modelos, proyectos y trazas.
+- El producto es **Azure AI Gateway** (recurso `Microsoft.ApiManagement/aigateways`, api-version
+  `2026-11-01`, GA el 17 de noviembre de 2026). **No es API Management.** APIM es la respuesta que
+  da todo el mundo y la que no sabe contar por equipo.
+- Del gateway se pide una **clave**, no una "suscripción". Lo que era una suscripción en APIM aquí
+  es `apiKeys/<nombre>`, y esa clave es el contador del equipo.
+- Las políticas son **cuatro**, en JSON, no dos en XML.
 
 ---
 
-## 04 · architecture (diagram, dos flujos)
-**Says:** El AI Gateway va en el centro. Un flujo aprovisiona y otro ejecuta.
-**Why here:** responde a "dónde está el gateway" y separa lo que ocurre una vez (crear) de lo que ocurre siempre (llamar).
-**Spoken:** Flujo de aprovisionamiento, arriba: Backstage crea el repo, el proyecto de Foundry y la suscripción del gateway para ese equipo. Flujo de ejecución, abajo: la app llama al gateway con su identidad y el gateway llega a Foundry con la suya. Foundry nunca ve al desarrollador, solo al gateway.
+## Capítulo 1 · intro (4 min)
 
-## 05 · provisioning (diagram, animado)
-**Says:** Un formulario aprovisiona cuatro cosas: repo, proyecto Foundry, suscripción en el gateway y entrada en el catálogo.
-**Why here:** es el flujo de "Backstage despliega todo" que faltaba.
-**Spoken:** Pasos de la plantilla, en orden: `fetch:template`, `foundry:ensure-project`, `publish:github` con rama protegida y check requerido, `catalog:register`. Falta el paso del gateway: ver pregunta 2.
+### `cover` · Azure AI Foundry + Backstage: de los modelos a una plataforma de IA
+Quién eres en diez segundos. Gracias a la organización. "Hoy hay pocas diapositivas: tres demos
+en Azure y un repositorio." Comprueba en voz alta la hora local de tu sesión antes de decirla.
 
----
+### `about` · Cloud engineer y arquitecto, Plain Concepts, Bilbao
+Diez segundos, no un currículum. La frase que importa: "diseño plataformas y soy quien tiene que
+convivir con ellas seis meses después". El contenido sale de k3rman.com/about.
 
-## 06 · backstage (diagram + qué ofrece)
-**Says:** Backstage: la puerta de entrada y la memoria.
-**Why here:** primera pieza. Se abre con el catálogo real y se cierra con la plantilla.
-**Spoken:** Qué ofrece: catálogo (dueño, sistema, dependencias), plantilla (cinco campos), acciones (la de Foundry es nuestra). Cómo habilita: nadie pide permiso para empezar y el catálogo ya sabe quién responde.
+### `example` · Un ejemplo no es una plataforma
+Sé generoso con las otras sesiones: la de las 18:00 (From API Platform to AI Gateway) y la de
+Entra Agent ID. Este es el contrato de la hora: no repites su deep dive, industrializas lo que
+enseñaron. Un ejemplo escala a base de copiar y pegar; copiar y pegar es como acabas con diez
+versiones de la misma regla.
 
-## 07 · backstage-catalog (screenshot)
-**Says:** El catálogo es la memoria: dueño, sistema y ciclo de vida.
-**Spoken:** Captura de la demo pública. En la demo en vivo se usa el Backstage del laboratorio. (unverified: confirmar si hay un Backstage desplegado para la charla.)
-
-## 08 · backstage-template (diagram)
-**Says:** Cinco campos entran, cinco cosas salen.
-**Spoken:** El modelo sale de una lista aprobada, la cuota existe antes de la primera factura y `personal_data` cambia lo que se genera.
-
-## 09 · backstage-actions (screenshot)
-**Says:** No hay acción oficial de Foundry: la escribimos (121 líneas).
-**Spoken:** `foundry:ensure-project`: llama al plano de control con la identidad federada de quien pide y falla cerrado.
+### `agenda` · Lo que vamos a ver
+Treinta segundos. Di qué partes son en vivo: esa es la promesa. Di que la presentación y el
+repositorio son públicos. Y di en voz alta que el gateway se cubrió a las 18:00, para fijar la
+expectativa de que no lo repites.
 
 ---
 
-## 10 · gateway (diagram, animado)
-**Says:** AI Gateway: lo único que ve quién llama en cada petición.
-**Why here:** segunda pieza. Se ve por dentro lo que hace con una petición.
-**Spoken:** Validar al llamante, limitar tokens por equipo, añadir la cabecera de atribución, llegar a Foundry con identidad gestionada. Qué ofrece: límites, atribución, alias estables. Cómo habilita: un equipo nuevo comparte capacidad sin poder gastar sin límite.
+## Capítulo 2 · story (7 min)
 
-## 11 · gateway-policy (code)
-**Says:** Cuatro políticas JSON: un contador por llamante, otro compartido, y el mes es dinero.
-**Spoken:** Se enseña el JSON real de `platform/policies/ai-gateway-policies.json`. `counterKey: ["identity"]` da un contador por llamante y `counterKey: []` el contador compartido: cinco dólares al mes para todo el gateway, la valla por la que nadie pasa. Las dos políticas con mes son dinero y no peticiones, y no es una preferencia: `costLimit` acepta `month`, `requestRateLimit` solo `minute`/`hour`/`day` o una duración ISO, con ventana máxima de 300 segundos. Un cupo mensual de peticiones no se puede escribir, así que la política de peticiones es un ritmo y la garantía mensual es el techo de coste. El de coste es una estimación: peticiones concurrentes pueden pasarse. La clave identifica al que llama; no acota permisos, eso es Entra ID.
+### `story-section` · El problema
+Cambio de sección. Nada más.
 
-## 12 · foundry (diagram)
-**Says:** Foundry: el recurso gobierna, los proyectos desarrollan.
-**Why here:** tercera pieza. Un proyecto por equipo y entorno.
-**Spoken:** Qué ofrece: despliegues de modelos y cuota, proyectos, trazas OTel, evaluaciones. Cómo habilita: el equipo trabaja en su proyecto sin tocar red ni identidad.
+### `open-question` · Un equipo nuevo quiere usar IA mañana. ¿Qué tiene que pasar?
+Pregúntalo y **espera**. Dirán ticket, clave, cuota, red. Ese es el problema, y la diapositiva
+siguiente lo recorre.
 
-## 13 · foundry-terraform (code)
-**Says:** El recurso en Terraform: sin red pública, sin claves locales.
-**Spoken:** `public_network_access_enabled = false`, `local_auth_enabled = false`, el proyecto dentro del recurso, la cuota en el despliegue. Es la forma de la frontera, no un módulo listo para producción. (Se aclara en voz alta.)
+### `errand` · El mismo recado, dos caminos
+La misma persona, el mismo recado, dos veces. El camino de arriba tiene salas de espera (los
+relojes giran); el de abajo es corto. **No digas días ni horas**: no hay nada medido. La longitud
+del camino es el argumento.
 
----
+### `before-after` · El mismo proyecto pide IA
+La animación hace el trabajo: los dos carriles a la vez. Tú callas y señalas. Cuando termine, una
+frase: "el de arriba no falla por mala voluntad, falla porque cada paso es una persona".
 
-## 14 · demo-1 (demo en vivo, Azure)
-**Says:** Demo 1: el formulario crea repo, proyecto y suscripción.
-**Spoken:** Backstage del laboratorio > Create > rellenar los cinco campos > ver la ejecución paso a paso > abrir en el portal de Azure el proyecto de Foundry recién creado. Si falla, se cuenta lo que habría hecho y se pasa a la demo 2.
-
-## 15 · demo-2 (demo en vivo, Azure)
-**Says:** Demo 2: la misma llamada por el gateway, con y sin cuota.
-**Spoken:** Llamada al gateway con la clave que acaba de crear el formulario: 200. Segunda llamada por encima del techo: 429 con Retry-After, y el otro equipo no se entera. Se cierra en Monitoring: llamadas y coste estimado por clave. Sin cabeceras de tokens: esas eran de API Management. (unverified: depende de tener suscripción y el gateway desplegados.)
-
-## 16 · gate (code + gate-run)
-**Says:** El gate cabe en ocho líneas y se ejecuta en cada PR.
-**Spoken:** `thresholds.yaml` y la salida real de `make demo`. Cuatro métricas deterministas, `invented_owners` con umbral cero.
-
-## 17 · demo-3 (demo en vivo)
-**Says:** Demo 3: una PR bloqueada por el check requerido.
-**Spoken:** Salida real de `demo/gate-fails` y la PR roja en el navegador. Un check que avisa no es un check.
+### `three-pieces` · Dos vienen hechas. Una la montas tú.
+El marco de la hora: dos piezas son producto (AI Gateway, Foundry) y una es criterio por escrito
+(Backstage, y la cuarta, el repositorio que dice qué está permitido). No vendas el gateway ni
+Foundry: hoy ya han tenido su sesión. Si preguntan: Backstage es CNCF Incubating, no graduado.
 
 ---
 
-## 18 · lineage (diagram)
-**Says:** Trazabilidad: de un resultado se sabe qué equipo, modelo, cambio y petición hay detrás.
-**Spoken:** Catálogo (quién), repo (qué cambio), trazas de Foundry (qué pasó), gateway (quién gastó). No es linaje de datos.
+## Capítulo 3 · map (5 min)
 
-## 19 · after (story, animada)
-**Says:** Después: el día 2. Qué pasa cuando hay diez equipos y la plantilla cambia.
-**Why here:** cierra la historia de antes, ahora y después. Lo difícil no es crear el repo número uno, es mantener el décimo.
-**Spoken:** Actualizar los repos ya generados, mover un proyecto de dev a pro, retirar un modelo del catálogo, cerrar el bypass con Azure Policy. Ver pregunta 4.
+### `map-section` · El mapa
+Primero el mapa, luego cada pieza.
 
-## 20 · limits (quote)
-**Says:** Tu gate es tan bueno como tu dataset.
-**Spoken:** `schema_valid` comprueba forma, no significado. Los fixtures del repo son sintéticos. El gateway solo controla lo que pasa por él.
+### `architecture` · El gateway está en el centro
+Dos flujos. **Aprovisionamiento** (una vez): Backstage crea el repo, la clave del equipo en el
+gateway y el proyecto de Foundry. **Ejecución** (siempre): la app llama al gateway con su clave y
+el gateway llega a Foundry con su identidad gestionada. Foundry nunca ve al desarrollador.
+El gateway es la única pieza que ve al llamante en cada petición; por eso está en el centro.
 
-## 21 · closing (closing)
-**Says:** Un formulario, un gateway y un gate.
-**Spoken:** Repositorio y contacto. Preguntas.
+### `provisioning` · Un formulario aprovisiona cinco cosas
+Los cinco pasos, con sus nombres, porque la demo los enseña después:
+`fetch:template` > `foundry:ensure-project` > `aigateway:ensure-key` > `publish:github` >
+`catalog:register`.
+
+Y aquí va la distinción que ordena la charla: **son dos escalas**. Terraform levanta el entorno
+(pipeline, `up` y `down`); el formulario crea equipos dentro de un entorno que ya existe. Si se
+mezclan, el que pide un equipo necesita permisos de suscripción.
+
+Las dos acciones son nuestras: 116 líneas la de Foundry, 102 la del gateway. Fallan cerrado.
 
 ---
 
-## Decisiones aplicadas (sin respuesta del usuario: se tomó la recomendada)
+## Capítulo 4 · backstage (10 min)
 
-Plannotator se cerró sin feedback, así que se aplicaron las opciones recomendadas. Cualquiera se puede revertir.
+### `backstage-section` · Backstage
+Primera pieza. Tres diapositivas y luego el portal en pantalla.
 
-- "Después" es el día 2: mantener y operar (diapositiva `after`). "Lo que viene" (agentes y MCP) no se incluye.
-- Se añade el paso del gateway a la plantilla: `apim:ensure-subscription` en `platform/backstage/template/actions/apim-subscription.ts`. Está escrito contra la API de ARM y no se ha ejecutado contra un gateway real.
-- Las demos asumen Foundry y APIM reales en el laboratorio y Backstage en local. **Sin verificar**: hay que confirmar qué hay desplegado.
-- Tres demos y 22 diapositivas.
+### `backstage-role` · Backstage: la puerta de entrada
+Dos cosas: el catálogo (quién es dueño de qué) y la plantilla (un formulario que crea cosas). Un
+formulario, cinco salidas, y dos de ellas pasan por acciones que escribimos.
+La caja punteada es lo que **no** hace: cuando el portal es el único sitio donde vive una regla,
+esa regla es invisible en una pull request.
+Una plantilla es un producto: necesita dueño, versión y una forma de actualizar los repos que
+generó. Eso es el día dos.
 
-## Ronda 4
+### `backstage-catalog` · El catálogo es la memoria
+La captura es de la demo pública; en vivo se usa el portal propio, en `backstage.k3rman.com`.
+Una fila por carga: dueño, sistema y ciclo de vida responden a "¿a quién llamo?".
 
-- Nueva diapositiva 02, `about` ("Sobre mí"), con el contenido de k3rman.com/about: rol actual, enfoque en IA y nube, cuatro años de Azure y Terraform, certificaciones y home lab. Foto de k3rman.com.
-- Diagramas con iconos oficiales de Azure (AI Foundry, proyecto, modelos, APIM, App Insights) y glifos de Backstage y GitHub, brillo por pieza, líneas que se dibujan y paquetes que las recorren.
-- Se mantiene GSAP en vez de una librería de diagramas: ver `docs/authoring.md`, sección "Diagrams".
+### `backstage-template` · Cinco campos entran, un repo sale
+Cada campo que falta es una decisión que alguien toma en `main` un viernes a las 18:00. El modelo
+se elige de la lista aprobada, nunca se escribe. `personal_data` cambia lo que se genera: esa es
+la diferencia entre una plantilla y un formulario. Lo que la plantilla **no te deja decidir**
+importa más que lo que crea.
 
-## Ronda 5
+### `backstage-actions` · No hay acción de Foundry. La escribes tú.
+El módulo de Azure de Backstage publica en Azure DevOps; no hay acción oficial de Foundry. Así que
+la escribimos: llama al plano de control con la identidad de la app de plataforma, es idempotente
+y nunca devuelve la clave. Decir que la escribimos es más creíble que insinuar que hay un plugin.
 
-- Sobre mí sin las cuatro tarjetas (ahora, trayectoria, certificados, en casa): solo foto, rol, frase, etiquetas y enlaces.
-- Pregunta abierta (`open-question`) y un recorrido visual (`errand`): la misma persona hace el mismo recado dos veces, primero con salas de espera y luego con autoservicio. Se mantiene después la diapositiva de cajas (`before-after`).
-- `three-pieces` con los logos de las tres piezas.
-- Diapositivas de transición para Backstage, AI Gateway y Foundry, con su logo.
-- Más pantallazos técnicos reales: la acción de Foundry en GitHub (`action-code`) y la pull request roja (`pr-gate`).
-- `limits` ya no es una cita: es un experimento real. Se renombra `due` a `deadline` en los fixtures y el gate sigue en verde.
+### `action-code` · Cuatro reglas, escritas en la acción
+El fichero real, 116 líneas, y las cuatro reglas son el comentario de cabecera: son el diseño,
+escrito donde está el código. Idempotente, falla cerrado, nunca devuelve una clave, y la cuota no
+se pone aquí: dos sitios poniendo un límite son dos respuestas.
 
-## Ronda 6
+Añadido del 29 de noviembre, si hay tiempo (20 s): el paso del proyecto **espera** a que Azure
+termine. La primera vez tarda minutos y ARM puede contestar 504 mientras sigue trabajando; la
+acción sondea el estado hasta que acaba. "Una petición que falla y una cosa que no se ha creado
+son dos cosas distintas."
 
-- Los puntos de las flechas ahora reinician el recorrido: cuando el diagrama termina de dibujarse, siguen recorriendo sus líneas en bucle mientras la diapositiva está en pantalla. Es lo único del deck que corre con reloj.
-- Las flechas ya no comparten tramos de cable: cada línea tiene su punto de enganche y su canal, ordenados para que no se crucen.
-- Diapositiva de índice (03) con las siete secciones, y separadores de sección para cada una: El problema, El mapa, Backstage, AI Gateway, Foundry, Demos y Día dos. Total: 35 diapositivas.
+---
 
-## Ronda 7 (posicionamiento para el 3 de diciembre)
+## Capítulo 5 · gateway (9 min)
 
-El evento es Azure Cloud Lab, online, del 30 de noviembre al 4 de diciembre. La sesion es el jueves 3 a las 19:00 CET, 60 minutos. En la misma franja horaria hay dos sesiones que cubren el gateway por dentro: a las 18:00 "From API Platform to AI Gateway, Deep Dive" y el lunes 30 "Quien controla a tus agentes? Hosted Agents y AI Gateway en Foundry".
+### `gateway-section` · AI Gateway
+Dilo: esto no es el deep dive de las 18:00. Dos diapositivas: lo que la plataforma garantiza por
+equipo y la política como contrato.
 
-Por eso la charla se posiciona como industrializacion, no como otra sesion de gateway:
+### `gateway-map` · El gateway ve quién llama
+Noventa segundos, ni uno más. Dentro pasan cuatro cosas: el llamante se presenta con una clave, el
+límite se cuenta por llamante, el gateway llega a Foundry con su identidad, y Monitoring apunta
+las llamadas a esa clave. Al pasarse: 429 con `Retry-After`, y el backend no se llega a llamar.
+La clave **identifica**, no autoriza: abre todo lo publicado en el gateway. Los permisos por
+modelo son de Entra ID.
 
-- Nueva diapositiva `example` (split, despues de `about`): "Un ejemplo no es una plataforma". Izquierda, lo que la sala ya ha visto hoy; derecha, lo que necesitan treinta equipos. Cierre en el pie: la diferencia entre una demo y una plataforma es lo que pasa la segunda vez.
-- `agenda`: las tres partes con demo van marcadas en vivo (Backstage, AI Gateway, Demos) y el texto del gateway dice "hoy ya lo has visto: aqui, quien paga y cuanto".
-- `three-pieces`: pasa a "Dos vienen hechas. Una la montas tu". Backstage es trabajo propio; gateway y Foundry son servicios que se configuran.
-- `gateway-section` y `gateway-map`: se dice en voz alta que no es el deep dive de las 18:00, y se limita a 90 segundos.
-- `gateway-policy`: se aclara en las notas que el XML es API Management y que Azure AI Gateway (GA desde el 17 de noviembre) usa politicas JSON. Pendiente decidir cual se usa en la demo.
-- `demo-2` pasa de 5 paradas a 3 y cambia de titulo: "el contador que dejo el formulario". Ya no se demuestra el bypass ni se explica el gateway: se enseña que el formulario dejo al equipo su contador y su nombre en la telemetria.
-- Portada: se corrigen los husos. PE 11:00 - 15:00, AR 13:00 - 17:00, CL 13:00 - 17:00, que es lo que publica la web del evento. La sesion son las 12:00 en Ciudad de Mexico, 13:00 en Lima y 15:00 en Buenos Aires y Santiago.
-- `gate-fail`: salida literal. Se anade el tercer owner inventado (c17) y el GATE se parte en dos lineas, como lo imprime el programa.
-- `limits`: el comando de la diapositiva no hacia nada, porque en los fixtures el campo esta escapado. El que funciona lleva comillas escapadas y hace 40 sustituciones.
-- `split` gana un `caption` opcional y se alinea arriba, no centrado: la diapositiva nueva tiene pie y las tarjetas quedan bajo el titular.
+### `gateway-policy` · La política es código
+Una respuesta de 200 tokens y un resumen de 30.000 son una petición cada uno: un límite en
+peticiones no limita nada.
 
-## Ronda 8 (Azure AI Gateway, 29 de noviembre)
+Las cuatro políticas reales (`platform/policies/ai-gateway-policies.json`):
 
-Decidido: la charla usa **Azure AI Gateway** (recurso propio, GA el 17-nov-2026), no APIM. Coherente con
-la sala, que lo ha visto una hora antes, y gratis hasta el 1-ene-2027.
+| política | límite | contador |
+|---|---|---|
+| `tokenLimit` | 20.000 tokens/min | `counterKey: ["identity"]` |
+| `requestRateLimit` | 120 peticiones/min | `counterKey: ["identity"]` |
+| `costLimit` | 25 USD/mes | `counterKey: ["identity"]` |
+| `costLimit` | 5 USD/mes | `counterKey: []`, compartido |
 
-- `platform/policies/ai-gateway-policies.json` sustituye al XML `llm-token-limit.xml`: `tokenLimit`,
-  `requestRateLimit` y dos `costLimit`, con `counterKey: ["identity"]` para el llamante y `[]` para el
-  techo compartido del gateway.
-- La acción de la plantilla pasa a `aigateway:ensure-key` (`aigateway-key.ts`, 123 líneas): crea la clave
-  del equipo, caducidad de 90 días por defecto y nunca devuelve el valor.
-- Se cae el discurso de la cabecera de atribución y de la cuota por suscripción. Lo que se dice ahora: la
-  clave identifica al que llama, no acota permisos (eso es Entra ID), y los contadores se leen en Monitoring.
-- El bypass ya no necesita red privada: `local_auth_enabled = false` en Foundry más RBAC.
-- Verificado contra un gateway real el 29-nov-2026 (llamada por el alias con clave de equipo: HTTP 200,
-  14 tokens). Lo que la API impone y la documentación no dice:
-  - `period` se valida por tipo de política: `costLimit` acepta `hour/day/week/month/year`;
-    `requestRateLimit` acepta `minute/hour/day` o duración ISO, y su `renewal-period` no pasa de 300
-    segundos. Por eso no hay cupo mensual de peticiones: el mes va en el coste.
-  - El workspace solo admite `PATCH` (no `PUT`), así que las políticas no pueden ser un recurso de
-    Terraform: se declaran en un `locals`, se publican como output y el pipeline las aplica con `az rest`.
-  - El modelo necesita `endpoints` (mapeo `v1/chat/completions` → `/openai/v1/chat/completions`); sin él la
-    URL publicada devuelve 404 para siempre. Y o `endpoints` o `supportedEndpoints`, nunca los dos.
-  - La URL buena es la que publica el servicio (`gatewayEndpoints[0].url`), con host generado; y una sola
-    cabecera de autenticación: `api-key` o `Authorization`, no ambas.
+Tres ideas: un contador **por llamante** (el límite y el gasto son del equipo, no del gateway), un
+contador **compartido** (la valla por la que nadie pasa) y **el mes es dinero, no peticiones**.
+Y esto no es una preferencia: la API acepta `costLimit` con `month`, pero `requestRateLimit` solo
+acepta `minute`, `hour`, `day` o una duración ISO con ventana máxima de 300 segundos. Un cupo
+mensual de peticiones no se puede escribir, así que las peticiones son un ritmo y la garantía
+mensual es el techo de coste. El de coste es una estimación: peticiones concurrentes pueden
+pasarse.
+
+---
+
+## Capítulo 6 · foundry (6 min)
+
+### `foundry-section` · Foundry
+Tercera pieza. Recurso para el gobierno, proyecto para el desarrollo.
+
+### `foundry-map` · Foundry: recurso y proyectos
+Tres fronteras: el recurso gobierna (red, cifrado, despliegues, cuota) y es de plataforma; el
+proyecto desarrolla (agentes, datasets, evaluaciones) y es uno por equipo y entorno; el
+repositorio responde (Foundry no sabe quién responde por una carga, Backstage sí). Confundir
+recurso y proyecto es el error caro.
+
+### `foundry-terraform` · La frontera, en Terraform
+Esto **sí se aplica**: se levanta y se destruye desde la pipeline, contra una suscripción. Sin
+claves locales (`local_auth_enabled = false`), con identidad propia del proyecto y con el flag que
+nadie encuentra: `project_management_enabled = true`. Sin él, Azure contesta que no puedes crear
+proyectos en esa cuenta.
+Fíjate en lo que **no** está: no hay límite de tokens por equipo. La cuota del despliegue es un
+techo; el reparto por llamante es una política del gateway.
+Y la anécdota de 20 segundos que merece la pena: Azure no borra la cuenta mientras tenga proyectos
+dentro, y esos proyectos los crea el formulario, no Terraform. El `down` los vacía primero.
+
+---
+
+## Capítulo 7 · demos (15 min)
+
+### `demos-section` · Demos
+Abre todas las pestañas antes de la sesión. Nada se construye en el escenario.
+Pestañas: Backstage (`backstage.k3rman.com/create`), portal de Azure (proyecto), Monitoring del
+gateway, la PR roja, y el run del workflow por si hay que enseñar el estado.
+
+### `demo-1` · El formulario aprovisiona al equipo (6 min)
+Los cinco campos, y luego los cinco pasos en verde, uno a uno. Al final, tres cosas juntas: el
+proyecto en el portal, la clave en el gateway con su fecha de caducidad y el repo en GitHub ya
+registrado en el catálogo.
+
+Estado verificado el 29 de noviembre: la plantilla completa los cinco pasos de verdad. Creó
+proyecto, clave, repositorio y entrada en el catálogo. El token de GitHub ya lleva scope
+`workflow` (el esqueleto trae un workflow; sin el scope el repo se crea vacío).
+**Si el paso del proyecto tarda, dilo**: la primera vez Azure tarda minutos.
+Si falla: la grabación del run `ai-verify-06` y se pasa a la demo 2.
+
+### `demo-2` · El contador que dejó el formulario (4 min)
+Noventa segundos de llamada: 200 con la clave que acaba de crear el formulario. Luego, por encima
+del techo: 429 con `Retry-After`, y el otro equipo no se entera. Se cierra en Monitoring: llamadas
+y coste **por clave**.
+Lee en voz alta el nombre de la clave y luego el equipo en el catálogo: coinciden, y ese es todo el
+argumento.
+Sin cabeceras de tokens: esas eran de API Management. En AI Gateway los contadores se leen en
+Monitoring y en métricas.
+Si vamos tarde, esta es la primera demo que se cae.
+
+### `gate` · El gate cabe en ocho líneas
+Cuatro métricas deterministas. Sin juez LLM en el merge: un check requerido tiene que ser
+reproducible. `invented_owners` es un conteo con umbral cero, porque una media sobre veinte casos
+esconde un nombre inventado. La latencia y el coste se reportan, no bloquean.
+
+### `gate-fail` · Un prompt más barato, y el gate dice que no
+Salida real de `demo/gate-fails`: `decisions_recall 0.625 < 0.80`, `owner_accuracy 0.925`,
+`invented_owners 3 > 0`. Los fixtures son sintéticos: demuestran que el gate funciona, no que un
+modelo funcione. Dilo.
+
+### `pr-gate` · La pull request real
+La PR número 1 del repositorio, abierta y en rojo, pública. La descripción dice lo que escribiría
+una persona ("un prompt más barato, 40% menos de tokens"); al gate no le importa la intención. La
+protección de rama es lo que hace que el gate obligue.
+
+### `demo-3` · Una pull request que no puede mergearse (2 min)
+`mergeable: true`, `mergeStateStatus: blocked`. Es la demo que sostiene la charla y **no necesita
+que Azure esté arriba**. La frase que cierra: un check que avisa no es un check, es un comentario
+con mejor formato. Si falta tiempo: quita la demo 1 y quédate con esta.
+
+---
+
+## Capítulo 8 · after (4 min)
+
+### `after-section` · Día dos
+Lo que pasa después de la demo, cuando hay diez equipos.
+
+### `lineage` · Linaje es trazabilidad
+No es linaje de datos. Dos preguntas, dos sitios: por qué esta respuesta es mala (trazas de
+Foundry) y cuánto gasta el equipo X (gateway). Un dashboard para las dos es un dashboard que nadie
+usa.
+
+### `after` · Día dos: la plantilla cambia
+Lo difícil que nadie enseña: una plantilla que genera veinte repos y no puede actualizarlos es
+copiar y pegar con pasos extra. Tres opciones, de menos a más esfuerzo: relanzar con un diff, un
+bot tipo Renovate que abra PR, o un paquete compartido. Elige una antes del décimo equipo.
+Nada de esto está construido: es el siguiente paso, y la diapositiva lo dice.
+También es día dos: cerrar el bypass con Azure Policy, mover un proyecto de dev a pro, retirar un
+modelo del catálogo.
+
+### `limits` · Un campo renombrado pasa el gate
+Ejecución real: se renombró `due` a `deadline` en todas las respuestas grabadas y el gate siguió en
+verde, porque `schema_valid` comprueba forma, no significado, y `due` es opcional. Las comillas
+escapadas de la demo no son cosméticas: sin ellas la sustitución no ocurre y el verde no significa
+nada. Un gate es tan bueno como su dataset.
+
+### `closing` · Un formulario, un gateway y un gate
+Confirma la URL del repositorio antes de presentar. Preguntas después de esta diapositiva.
+
+---
+
+## Chuleta
+
+**URLs y nombres**
+
+- Portal: `https://backstage.k3rman.com` (guest; el botón dice `Enter`)
+- Plantilla: `/create/templates/default/ai-agent`
+- Repo de la charla: `github.com/Kerman-Sanjuan/backstage-foundry`
+- PR roja: `github.com/Kerman-Sanjuan/backstage-foundry/pull/1`
+- Gateway `gw-ksm-aigw-we-01` en `rg-ksm-acl-aigw-we-01`, región `westeurope`
+- Cuenta Foundry `aifnd-ksm-aigw-we-01`, sufijo `ksm-aigw-we-01`
+
+**Antes de salir al escenario**
+
+```bash
+gh workflow run demo-azure.yml --ref main -f action=up -f alert_email=kerman.sanjuan@plainconcepts.com
+gh workflow run demo-azure.yml --ref main -f action=status
+```
+
+- El `up` tarda entre 3 y 8 minutos. Lánzalo con margen.
+- Si el `up` falla con `FlagMustBeSetForRestore`, la cuenta está en la papelera: el workflow
+  intenta purgarla; si la identidad no tiene el permiso de purga, se purga en el portal (Azure AI
+  services, Manage deleted resources).
+- La clave del equipo de demo caduca sola: la fecha va en `properties.expirationDate`.
+
+**Tres cosas que no se dicen**
+
+1. "APIM". Es Azure AI Gateway, y es otro recurso.
+2. "La suscripción del gateway". Es una clave (`apiKeys`).
+3. "Nunca se ha probado". El 29 de noviembre se probó de punta a punta: proyecto, clave y repo.
+   Lo que sigue sin probarse en vivo es la demo 2 con los límites al rojo y el día dos.
+
+**Si algo se cae, en este orden:** demo 2, luego demo 1, luego nada. La demo 3 es intocable: no
+depende de Azure y es la que sostiene la tesis.
+
+---
+
+## Apéndice · decisiones que llevaron hasta aquí
+
+Referencia corta; el detalle está en el historial de git.
+
+- **Gateway:** Azure AI Gateway, no APIM (29-nov). Gratis hasta el 1-ene-2027 para la demo.
+- **Políticas:** cuatro, en JSON. `counterKey: ["identity"]` da contador por llamante; `[]` da el
+  techo compartido. `period` se valida por tipo de política y `renewal-period` no pasa de 300 s.
+- **Workspace:** solo admite `PATCH`, así que las políticas viven en un `locals`, se publican como
+  output y el pipeline las aplica con `az rest`.
+- **Modelo:** necesita `endpoints` (mapeo `v1/chat/completions` a `/openai/v1/chat/completions`);
+  sin él la URL publicada da 404. O `endpoints` o `supportedEndpoints`, nunca los dos.
+- **Identidad:** la pipeline entra con OIDC federado, sin secretos de cliente. El portal pide el
+  token con client credentials desde un secreto en KSOPS, porque en k3s no hay managed identity.
+- **Ciclo de vida:** `up` y `down` por workflow. El resource group es del operador: Terraform lo
+  vacía, no lo borra.
 
 ## Pendiente
 
-- Registrar `aigateway:ensure-key` en el backend del portal y darle identidad en Azure, o el paso del gateway del formulario no existe.
-- Verificar contra un gateway real el JSON de politicas y la ruta REST de la clave (la CLI documentada es `az aigateway api-key`).
-- Confirmar suscripcion de Azure con permiso para crear Foundry y gateway. Sin ella, las demos 1 y 2 son grabacion.
-- Registrar las acciones de la plantilla en el backend de Backstage y darle identidad a Azure (1 o 2 dias de trabajo).
-- Confirmar que hay un Backstage desplegado para la charla (backstage.k3rman.com no sirve la plantilla con las acciones).
-- Grabar un video de respaldo de 40 a 60 segundos por demo: la sesion es online.
-- Revisar el catalogo real de modelos antes de la charla: la lista de la plantilla es de hace meses.
-
-- Contrastar con tu experiencia los pasos del carril "antes" de la diapositiva 02.
-- Confirmar la URL del repositorio en el cierre.
+- Rotar el client secret del portal: se pegó en un chat, así que está comprometido.
+- Permiso de purga a nivel de suscripción (rol `read` y `purge`) para que `up` sea autónomo tras un
+  `down`. Sin él, se purga a mano en el portal.
+- Probar la demo 2 de verdad: 429 al pasarse del techo y lectura del coste por clave en Monitoring.
+- Grabar 40 a 60 segundos de respaldo por demo: la sesión es online.
+- Revisar el catálogo de modelos antes de la charla: la lista de la plantilla tiene meses.
+- Contrastar el carril "antes" de `before-after` con tu experiencia real.
