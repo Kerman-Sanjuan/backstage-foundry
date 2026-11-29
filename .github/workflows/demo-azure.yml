@@ -46,9 +46,9 @@ on:
         type: string
         default: "1"
       alert_email:
-        description: "Email for the budget warnings (only used by up)"
+        description: "Email for the budget warnings. Leave it empty for no budget at all"
         type: string
-        default: ""
+        default: kerman.sanjuan@plainconcepts.com
       ttl_days:
         description: "Days until the gateway keys expire on their own"
         type: string

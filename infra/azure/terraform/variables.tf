@@ -22,8 +22,13 @@ variable "location" {
 }
 
 variable "alert_email" {
-  description = "Address that gets the budget warning. The budget warns; it does not stop anything."
+  description = <<-EOT
+    Address that gets the budget warning. The budget warns; it does not stop anything.
+    Empty means no budget at all, which is what let a `destroy` run without an email: a
+    destroy still validates the configuration, and an empty contact fails the budget.
+  EOT
   type        = string
+  default     = ""
 }
 
 variable "model_name" {
