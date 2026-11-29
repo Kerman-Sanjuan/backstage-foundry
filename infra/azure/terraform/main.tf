@@ -19,8 +19,10 @@ locals {
 # `local_auth_enabled = false` is the part the talk claims: a key to the model endpoint is
 # not enough to skip the gateway. The gateway reaches the model with its own identity.
 resource "azurerm_cognitive_account" "foundry" {
-  name                          = "aifnd-${var.suffix}"
-  location                      = data.azurerm_resource_group.demo.location
+  name = "aifnd-${var.suffix}"
+  # var.location, not the group location: a resource group only carries a location as
+  # metadata, and this one is in spaincentral while the gateway and the models are not.
+  location                      = var.location
   resource_group_name           = data.azurerm_resource_group.demo.name
   kind                          = "AIServices"
   sku_name                      = "S0"

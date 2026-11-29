@@ -17,7 +17,7 @@ resource "azapi_resource" "gateway" {
   # Same shape as every other name in the stack: <type>-<initials>-<topic>-<region>-<nn>.
   name      = "gw-${var.suffix}"
   parent_id = data.azurerm_resource_group.demo.id
-  location  = data.azurerm_resource_group.demo.location
+  location  = var.location
   tags      = local.tags
 
   # SystemAssigned is what lets the gateway call Foundry with its own identity.
