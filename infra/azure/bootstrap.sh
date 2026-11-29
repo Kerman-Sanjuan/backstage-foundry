@@ -62,7 +62,11 @@ az storage account blob-service-properties update \
   --enable-versioning true --enable-delete-retention true --delete-retention-days 7 -o none
 
 SA_ID="$(az storage account show -n "$STATE_SA" -g "$STATE_RG" --query id -o tsv)"
-SP_OBJECT_ID="$(az ad sp show --id "$SP_CLIENT_ID" --query id -o tsv)"
+# A portal app registration has no service principal until something creates it.
+if ! SP_OBJECT_ID="$(az ad sp show --id "$SP_CLIENT_ID" --query id -o tsv 2>/dev/null)"; then
+  echo "No service principal for $SP_CLIENT_ID yet: creating it"
+  SP_OBJECT_ID="$(az ad sp create --id "$SP_CLIENT_ID" --query id -o tsv)"
+fi
 
 echo
 echo "== 2/4  Terraform state access for the service principal"
