@@ -31,6 +31,8 @@ resource "azurerm_cognitive_account" "foundry" {
   }
 
   tags = azurerm_resource_group.demo.tags
+
+  depends_on = [azurerm_resource_provider_registration.cognitiveservices]
 }
 
 # One small deployment: the lowest capacity Foundry allows. It caps the damage per minute

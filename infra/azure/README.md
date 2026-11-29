@@ -48,6 +48,29 @@ written in **Terraform** and driven by one manually dispatched workflow:
 
 `gw-` and not `aigw-`: the suffix already says aigw, and `aigw-ksm-aigw-we-01` stutters.
 
+## What you do **not** create by hand
+
+- **The demo resource group.** Terraform creates `rg-ksm-acl-aigw-we-01` and `destroy` deletes
+  it. If it already exists the apply fails with `already exists`, and from then on the group is
+  not Terraform's to reason about.
+- **The Foundry account, the gateway, the keys.** All in the code.
+- **The app registration.** It exists for the EDA talk; you only added a second credential to it.
+
+The one resource group that is created once and lives on is `rg-ksm-acl-tfstate-we-01`, and
+`bootstrap.sh` does it.
+
+## What the app needs
+
+| Scope | Role | Why |
+|---|---|---|
+| subscription | Contributor | the pipeline creates and deletes the demo group, so the group cannot be its own scope |
+| the state storage account | Storage Blob Data Contributor | read and write the state file |
+
+The subscriptions that have never used these services are also missing
+`Microsoft.ApiManagement` and `Microsoft.CognitiveServices` as registered providers; the
+Terraform registers both, so the first `apply` does not die on
+`The subscription is not registered to use namespace ...`.
+
 ## One-time setup
 
 ### 1. The app registration: one more federated credential

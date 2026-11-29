@@ -38,6 +38,8 @@ resource "azapi_resource" "gateway" {
 
   # The frontend hostname only exists after the create, and it is read from the response.
   response_export_values = ["properties.frontend.defaultHostname"]
+
+  depends_on = [azurerm_resource_provider_registration.apimanagement]
 }
 
 # The workspace is created with the gateway and it is always called `default`.
