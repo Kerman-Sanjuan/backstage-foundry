@@ -217,8 +217,18 @@ jobs:
         if: inputs.action == 'up'
         run: |
           set -euo pipefail
-          alias_url=$(terraform output -raw alias_url)
+          workspace=$(terraform output -raw workspace_id)
           gateway=$(terraform output -raw gateway_id)
+          # Do not build the URL by hand: the service publishes the endpoints it serves.
+          alias_json=$(az rest --method get \
+            --url "https://management.azure.com${workspace}/aliases/chat?api-version=2026-11-01")
+          echo "--- alias chat, as the service describes it ---"
+          echo "$alias_json" | python3 -c \
+            "import json,sys; p=json.load(sys.stdin)['properties']; print('supportedEndpoints:', p.get('supportedEndpoints')); print('gatewayEndpoints:', json.dumps(p.get('gatewayEndpoints'), indent=2))"
+          alias_url=$(echo "$alias_json" | python3 -c \
+            "import json,sys; p=json.load(sys.stdin)['properties']; ge=p.get('gatewayEndpoints') or []; print(ge[0]['url'] if ge else '')")
+          echo "alias_url: ${alias_url:-<none published>}"
+          [ -n "$alias_url" ] || { echo "The service published no gatewayEndpoints for the alias." >&2; exit 1; }
           token=$(az rest --method post \
             --url "https://management.azure.com${gateway}/apiKeys/team-a/listSecrets?api-version=2026-11-01" \
             --query primaryKey -o tsv)
