@@ -29,6 +29,11 @@ resource "azurerm_cognitive_account" "foundry" {
   custom_subdomain_name         = "aifnd-${var.suffix}"
   local_auth_enabled            = false
   public_network_access_enabled = true
+  # Without this, creating a project inside the account fails with "Project can only
+  # created under AIServices Kind account with allowProjectManagement set to true". It is
+  # what the portal's foundry:ensure-project action needs, and what turns the account into
+  # a boundary that can hold projects.
+  project_management_enabled = true
 
   identity {
     type = "SystemAssigned"
