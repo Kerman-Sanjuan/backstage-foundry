@@ -24,22 +24,32 @@ The gateway that the talk uses is **Azure AI Gateway**, its own resource
 
 ```json
 [
-  {
-    "type": "tokenLimit", "scope": "workspace",
-    "count": 20000, "period": "minute",
-    "counterKey": ["identity"]
-  },
-  {
-    "type": "costLimit", "id": "team-monthly-spend",
+  { "type": "tokenLimit", "scope": "workspace",
+    "count": 20000, "period": "minute", "counterKey": ["identity"] },
+  { "type": "requestRateLimit", "scope": "workspace",
+    "count": 120, "period": "minute", "counterKey": ["identity"] },
+  { "type": "costLimit", "id": "team-monthly-spend",
     "scope": "workspace", "amount": 25,
-    "period": "month", "counterKey": ["identity"]
-  }
+    "period": "month", "counterKey": ["identity"] },
+  { "type": "costLimit", "id": "gateway-monthly-spend",
+    "scope": "workspace", "amount": 5,
+    "period": "month", "counterKey": [] }
 ]
 ```
 
-Two policies, one idea: `counterKey: ["identity"]` gives **one counter per caller**, so the
-limit and the spend belong to a team and not to the gateway as a whole. A caller over the
-rate gets `429` with `Retry-After` and the backend is never called.
+Four policies, three ideas:
+
+- **`counterKey: ["identity"]` gives one counter per caller.** The limit and the spend
+  belong to a team, not to the gateway as a whole. A caller over the rate gets `429` with
+  `Retry-After` and the backend is never called.
+- **A shared counter is `counterKey: []`.** That is the ceiling nobody walks past: five
+  dollars a month for the whole gateway, which is what makes the demo safe to leave up.
+- **The two policies with a month are money, not requests.** This is not a preference: the
+  service validates `period` per policy type. `costLimit` takes `hour, day, week, month,
+  year`; `requestRateLimit` takes `minute, hour, day` or an ISO 8601 duration, and its
+  renewal window cannot exceed 300 seconds. A monthly *request* quota cannot be expressed,
+  so the monthly guarantee is the cost ceiling and the request policy is a rate (120 a
+  minute) that only stops hammering.
 
 `costLimit` is an **estimate** (the documentation says admitted or concurrent requests can
 overshoot it). It is a fence, not an accountant.
@@ -61,8 +71,9 @@ Two things to say out loud, because someone will ask:
 This moved during 2026, and the talk has to reflect it:
 
 - **Azure AI Gateway**: GA since 17-nov-2026 as its own resource, API `2026-11-01`, JSON
-  policies, `az aigateway` extension (still in preview). 10 000 requests per gateway per
-  month free, billing starts 1-ene-2027.
+  policies. Free until 1-ene-2027 (10 000 requests per gateway per month), billing after
+  that. There is still no `az aigateway` extension in the index: the demo talks to the REST
+  contract from Terraform and from `az rest`, which is the honest state of the tooling.
 - **APIM as an AI gateway**: still supported, not deprecated. Its policies are XML
   (`llm-token-limit`), and the `AIGateway` SKU of APIM only keeps existing resources alive
   until 15-ene-2027.

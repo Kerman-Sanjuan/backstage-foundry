@@ -75,8 +75,8 @@ Ronda 3. Responde al feedback: más técnico, menos ventas, con demo en vivo en 
 **Spoken:** Validar al llamante, limitar tokens por equipo, añadir la cabecera de atribución, llegar a Foundry con identidad gestionada. Qué ofrece: límites, atribución, alias estables. Cómo habilita: un equipo nuevo comparte capacidad sin poder gastar sin límite.
 
 ## 11 · gateway-policy (code)
-**Says:** La política son dos políticas JSON: techo de tokens por llamante y techo de coste.
-**Spoken:** Se enseña el JSON real de `platform/policies/ai-gateway-policies.json`: `counterKey: ["identity"]` da un contador por llamante, `tokenLimit` por minuto y `costLimit` mensual. El de coste es una estimación: peticiones concurrentes pueden pasarse. La clave identifica al que llama; no acota permisos, eso es Entra ID.
+**Says:** Cuatro políticas JSON: un contador por llamante, otro compartido, y el mes es dinero.
+**Spoken:** Se enseña el JSON real de `platform/policies/ai-gateway-policies.json`. `counterKey: ["identity"]` da un contador por llamante y `counterKey: []` el contador compartido: cinco dólares al mes para todo el gateway, la valla por la que nadie pasa. Las dos políticas con mes son dinero y no peticiones, y no es una preferencia: `costLimit` acepta `month`, `requestRateLimit` solo `minute`/`hour`/`day` o una duración ISO, con ventana máxima de 300 segundos. Un cupo mensual de peticiones no se puede escribir, así que la política de peticiones es un ritmo y la garantía mensual es el techo de coste. El de coste es una estimación: peticiones concurrentes pueden pasarse. La clave identifica al que llama; no acota permisos, eso es Entra ID.
 
 ## 12 · foundry (diagram)
 **Says:** Foundry: el recurso gobierna, los proyectos desarrollan.
@@ -178,16 +178,25 @@ Por eso la charla se posiciona como industrializacion, no como otra sesion de ga
 Decidido: la charla usa **Azure AI Gateway** (recurso propio, GA el 17-nov-2026), no APIM. Coherente con
 la sala, que lo ha visto una hora antes, y gratis hasta el 1-ene-2027.
 
-- `platform/policies/ai-gateway-policies.json` sustituye al XML `llm-token-limit.xml`: `tokenLimit` y
-  `costLimit` con `counterKey: ["identity"]`, un contador por llamante.
+- `platform/policies/ai-gateway-policies.json` sustituye al XML `llm-token-limit.xml`: `tokenLimit`,
+  `requestRateLimit` y dos `costLimit`, con `counterKey: ["identity"]` para el llamante y `[]` para el
+  techo compartido del gateway.
 - La acción de la plantilla pasa a `aigateway:ensure-key` (`aigateway-key.ts`, 123 líneas): crea la clave
   del equipo, caducidad de 90 días por defecto y nunca devuelve el valor.
 - Se cae el discurso de la cabecera de atribución y de la cuota por suscripción. Lo que se dice ahora: la
   clave identifica al que llama, no acota permisos (eso es Entra ID), y los contadores se leen en Monitoring.
 - El bypass ya no necesita red privada: `local_auth_enabled = false` en Foundry más RBAC.
-- Aviso para las notas: la extensión `az aigateway` sigue en preview y la doc web y la de la extensión
-  discrepan en los nombres de campo (`count`/`period` frente a `callsPerPeriod`/`periodSeconds`). Aplicar y
-  leer de vuelta antes de creerse el techo.
+- Verificado contra un gateway real el 29-nov-2026 (llamada por el alias con clave de equipo: HTTP 200,
+  14 tokens). Lo que la API impone y la documentación no dice:
+  - `period` se valida por tipo de política: `costLimit` acepta `hour/day/week/month/year`;
+    `requestRateLimit` acepta `minute/hour/day` o duración ISO, y su `renewal-period` no pasa de 300
+    segundos. Por eso no hay cupo mensual de peticiones: el mes va en el coste.
+  - El workspace solo admite `PATCH` (no `PUT`), así que las políticas no pueden ser un recurso de
+    Terraform: se declaran en un `locals`, se publican como output y el pipeline las aplica con `az rest`.
+  - El modelo necesita `endpoints` (mapeo `v1/chat/completions` → `/openai/v1/chat/completions`); sin él la
+    URL publicada devuelve 404 para siempre. Y o `endpoints` o `supportedEndpoints`, nunca los dos.
+  - La URL buena es la que publica el servicio (`gatewayEndpoints[0].url`), con host generado; y una sola
+    cabecera de autenticación: `api-key` o `Authorization`, no ambas.
 
 ## Pendiente
 
