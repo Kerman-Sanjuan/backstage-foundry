@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars for a local run. The pipeline passes these as TF_VAR_*.
+# Same name convention as event-driven-acl: rg-ksm-acl-<topic>-we-01.
+resource_group_name = "rg-ksm-acl-aigw-we-01"
+suffix      = "ksm-aigw-we-01"
+location    = "westeurope"
+alert_email = "you@example.com"
+
+# Read it, do not guess it:
+#   az cognitiveservices model list -l westeurope \
+#     --query "[?model.name=='gpt-4o-mini'].model.version" -o tsv
+model_name    = "gpt-4o-mini"
+model_version = "2024-07-18"
+
+model_capacity  = 1
+key_expiration  = "2026-12-10T23:00:00Z"
+teams           = ["team-a", "team-b"]
+budget_amount   = 10

@@ -1,12 +1,17 @@
 name: demo azure
 
-# One button up, one button down. Nothing here runs on a push: the only way to create
-# or delete the demo infrastructure is a human dispatching this workflow.
+# One button up, one button down, both driven by Terraform in infra/azure/terraform.
+# Nothing here runs on a push: the only way to create or delete the demo infrastructure is
+# a human dispatching this workflow.
 #
-# Why a lifecycle and not a deploy: the demo needs a Foundry account, a gateway and
-# two keys for a week. Leaving them up costs money for no reason, and the failure this
-# design removes is exactly that: forgetting to tear it down. The keys also carry an
-# expiry, so even a forgotten teardown stops working on its own.
+# Why a lifecycle and not a deploy: the demo needs a Foundry account, a gateway and two
+# keys for a week. Leaving them up costs money for no reason, and the failure this design
+# removes is exactly that: forgetting to tear it down. The keys also carry an expiry, so
+# even a forgotten teardown stops working on its own.
+#
+# Auth: the same app registration the EDA talk uses, with a second federated credential for
+# this repository. No client secret is stored anywhere: `id-token: write` lets the runner
+# exchange a short-lived GitHub token for an Azure one.
 
 on:
   workflow_dispatch:
@@ -20,10 +25,14 @@ on:
         description: "For down: type the resource group name exactly. Ignored for up and status"
         type: string
         default: ""
+      resource_group:
+        description: "Resource group. Same convention as the EDA talk"
+        type: string
+        default: rg-ksm-acl-aigw-we-01
       suffix:
         description: "Suffix for every resource name. Keep it the same between up and down"
         type: string
-        default: k3rman
+        default: ksm-aigw-we-01
       region:
         description: "Azure region. The gateway is not in Spain Central; westeurope or francecentral"
         type: string
@@ -36,12 +45,8 @@ on:
         description: "Foundry capacity in thousands of tokens per minute. 1 is the smallest ceiling"
         type: string
         default: "1"
-      ip_allow:
-        description: "Optional: your public CIDR, e.g. 88.0.0.0/24. Empty means no IP filter"
-        type: string
-        default: ""
       alert_email:
-        description: "Optional: email for the monthly budget alert"
+        description: "Email for the budget warnings (only used by up)"
         type: string
         default: ""
       ttl_days:
@@ -49,32 +54,45 @@ on:
         type: string
         default: "7"
 
-# No stored credentials: the runner federates into Azure with OIDC.
 permissions:
   contents: read
-  id-token: write
+  id-token: write # OIDC: the runner asks Azure for a token, no long-lived secret
 
-# Two dispatches in parallel would fight over the same names. One at a time.
+# Two dispatches in parallel would fight over the same state file and the same names.
 concurrency:
-  group: demo-azure
+  group: demo-azure-${{ inputs.suffix }}
   cancel-in-progress: false
 
 env:
-  SUFFIX: ${{ inputs.suffix }}
-  REGION: ${{ inputs.region }}
-  MODEL: ${{ inputs.model }}
-  TPM_CAPACITY: ${{ inputs.tpm_capacity }}
-  IP_ALLOW: ${{ inputs.ip_allow }}
-  ALERT_EMAIL: ${{ inputs.alert_email }}
-  TTL_DAYS: ${{ inputs.ttl_days }}
-  RG: rg-aigw-demo-${{ inputs.suffix }}
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_VERSION: 1.13.4
+  # Terraform and the az CLI both read these. ARM_USE_OIDC is what tells Terraform not to
+  # look for a client secret.
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  ARM_USE_OIDC: "true"
+  TF_VAR_resource_group_name: ${{ inputs.resource_group }}
+  TF_VAR_suffix: ${{ inputs.suffix }}
+  TF_VAR_location: ${{ inputs.region }}
+  TF_VAR_model_name: ${{ inputs.model }}
+  TF_VAR_model_capacity: ${{ inputs.tpm_capacity }}
+  TF_VAR_alert_email: ${{ inputs.alert_email }}
+  RG: ${{ inputs.resource_group }}
+  GW: gw-${{ inputs.suffix }}
+  # Same rule that produced sttfksmacledawe01 for the EDA talk: sttf + the group name
+  # without rg- and without dashes.
+  STATE_CONTAINER: tfstate
 
 jobs:
   lifecycle:
     name: ${{ inputs.action }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
-    environment: foundry
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: infra/azure/terraform
     steps:
       - uses: actions/checkout@v7
 
@@ -88,20 +106,151 @@ jobs:
             echo "Refusing to delete: type the resource group name ($RG) in confirm." >&2
             exit 1
           fi
-          echo "About to delete $RG in subscription ${{ vars.AZURE_SUBSCRIPTION_ID }}"
+          echo "About to delete $RG in subscription $ARM_SUBSCRIPTION_ID"
 
-      - uses: azure/login@v2
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Log in with OIDC
+        uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Install the AI Gateway CLI extension
-        if: inputs.action != 'down'
+      # Two things the pipeline cannot create for itself: the resource providers (a
+      # subscription-level action) and the state storage account (data-plane access to it
+      # is what the backend needs, and granting that needs directory rights).
+      - name: Check the providers and the state
         run: |
           set -euo pipefail
-          curl -fsSL https://aka.ms/aigateway-cli-install | bash
-          az aig version
+          missing=""
+          for ns in Microsoft.ApiManagement Microsoft.CognitiveServices Microsoft.Storage; do
+            state=$(az provider show -n "$ns" --query registrationState -o tsv 2>/dev/null || echo Unknown)
+            echo "$ns: $state"
+            [ "$state" = "Registered" ] || missing="$missing $ns"
+          done
+          if [ -n "$missing" ]; then
+            echo "Not registered:$missing" >&2
+            echo "Register them once, with a human account: for ns in$missing; do az provider register -n \$ns --wait; done" >&2
+            exit 1
+          fi
 
-      - name: Run ${{ inputs.action }}
-        run: bash "infra/azure/${{ inputs.action }}.sh"
+          STATE_SA="sttf$(echo "$RG" | sed 's/^rg-//; s/-//g')"
+          echo "STATE_SA=$STATE_SA" >> "$GITHUB_ENV"
+          if ! az storage account show -n "$STATE_SA" -g "$RG" -o none 2>/dev/null; then
+            echo "No state storage account $STATE_SA in $RG." >&2
+            echo "Run ./infra/azure/bootstrap.sh --resource-group $RG --app-id <APP_ID> --email <addr> once." >&2
+            exit 1
+          fi
+          echo "state: $STATE_SA / $STATE_CONTAINER"
+
+      # Model versions are per region and they change. The variable wins if it is set;
+      # otherwise the version is read from the region instead of being hardcoded here.
+      - name: Resolve model version
+        run: |
+          set -euo pipefail
+          version="${{ vars.AZURE_MODEL_VERSION }}"
+          if [ -z "$version" ]; then
+            version=$(az cognitiveservices model list -l "$TF_VAR_location" \
+              --query "[?model.name=='$TF_VAR_model_name'].model.version | [0]" -o tsv)
+          fi
+          if [ -z "$version" ] || [ "$version" = "None" ]; then
+            echo "No version found for $TF_VAR_model_name in $TF_VAR_location." >&2
+            exit 1
+          fi
+          echo "model: $TF_VAR_model_name $version"
+          echo "TF_VAR_model_version=$version" >> "$GITHUB_ENV"
+
+      # A fixed date would churn the plan on every run; the expiry is resolved here, from
+      # ttl_days, so a forgotten key stops working on its own.
+      - name: Resolve key expiry
+        if: inputs.action == 'up'
+        run: |
+          echo "TF_VAR_key_expiration=$(date -u -d "+${{ inputs.ttl_days }} days" +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - name: Terraform init
+        run: |
+          set -euo pipefail
+          terraform init -input=false \
+            -backend-config="resource_group_name=${{ inputs.resource_group }}" \
+            -backend-config="storage_account_name=$STATE_SA" \
+            -backend-config="container_name=$STATE_CONTAINER" \
+            -backend-config="key=foundry-backstage.tfstate" \
+            -backend-config="use_azuread_auth=true"
+
+      # ------------------------------------------------------------------ up ---
+      - name: Terraform plan
+        if: inputs.action == 'up'
+        run: terraform plan -input=false -out=tfplan
+
+      - name: Terraform apply
+        if: inputs.action == 'up'
+        run: terraform apply -input=false -auto-approve tfplan
+
+      - name: Read back what exists
+        if: inputs.action == 'up'
+        run: |
+          set -euo pipefail
+          {
+            echo "### Demo ready: $RG"
+            echo ""
+            echo "| value | |"
+            echo "|---|---|"
+            echo "| resource group | \`$(terraform output -raw resource_group)\` |"
+            echo "| gateway | \`$(terraform output -raw gateway_hostname)\` |"
+            echo "| alias URL | \`$(terraform output -raw alias_url)\` |"
+            echo "| model | \`$(terraform output -raw model)\` |"
+            echo "| keys expire | \`$(terraform output -raw key_expiration)\` |"
+            echo "| key names | \`$(terraform output -json api_keys)\` |"
+            echo ""
+            echo "Key values are never printed and never enter the state file. To read one:"
+            echo ""
+            echo '```'
+            echo "az rest --method post --url \"https://management.azure.com/subscriptions/$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/$GW/apiKeys/team-a/listSecrets?api-version=2026-11-01\" --query primaryKey -o tsv"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # -------------------------------------------------------------- status ---
+      - name: Status
+        if: inputs.action == 'status'
+        run: |
+          set -uo pipefail
+          echo "--- terraform outputs (empty if nothing was ever created) ---"
+          terraform output -json || true
+          echo "--- what Azure says ---"
+          az resource list -g "$RG" --query "[].{name:name, type:type}" -o table || true
+          echo "--- the policies in force ---"
+          az rest --method get \
+            --url "https://management.azure.com/subscriptions/$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/$GW/workspaces/default?api-version=2026-11-01" \
+            --query "properties.policies" -o json || true
+          echo "--- the keys and when they die ---"
+          az rest --method get \
+            --url "https://management.azure.com/subscriptions/$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/$GW/apiKeys?api-version=2026-11-01" \
+            --query "value[].{name:name, expires:properties.expirationDate, state:properties.state}" -o table || true
+
+      # ---------------------------------------------------------------- down ---
+      - name: Terraform destroy
+        if: inputs.action == 'down'
+        run: terraform destroy -input=false -auto-approve
+
+      - name: Check nothing of the demo is left
+        if: inputs.action == 'down'
+        run: |
+          set -uo pipefail
+          # The group is yours, not Terraform's: destroy empties it, it does not delete it.
+          # So do not wait for it to disappear; check that the demo's resources are gone.
+          for i in $(seq 1 40); do
+            left=$(az resource list -g "$RG" \
+              --query "[?starts_with(type,'Microsoft.ApiManagement/aigateways') || starts_with(type,'Microsoft.CognitiveServices/accounts')].name" \
+              -o tsv | wc -l)
+            if [ "$left" -eq 0 ]; then
+              echo "Demo resources gone. The resource group $RG is still there, as it should be."
+              exit 0
+            fi
+            echo "$left resource(s) still there ($i/40)"
+            sleep 15
+          done
+          echo "Resources still present after ten minutes; list them with az resource list -g $RG" >&2
+          exit 1
