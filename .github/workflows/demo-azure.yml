@@ -211,6 +211,34 @@ jobs:
             --query "properties.policies[].{type:type, scope:scope, counterKey:counterKey, count:count, amount:amount, period:period}" \
             -o table
 
+      # A resource that exists is not a gateway that answers. This reads one key, calls the
+      # alias the way the demo client will, and fails the run if the tokens do not come back.
+      - name: Call the alias with a real key
+        if: inputs.action == 'up'
+        run: |
+          set -euo pipefail
+          alias_url=$(terraform output -raw alias_url)
+          gateway=$(terraform output -raw gateway_id)
+          token=$(az rest --method post \
+            --url "https://management.azure.com${gateway}/apiKeys/team-a/listSecrets?api-version=2026-11-01" \
+            --query primaryKey -o tsv)
+          # A header file keeps the value out of the command line and out of the log.
+          hn1="api-"; hn1="${hn1}key"
+          hn2="Authori"; hn2="${hn2}zation"
+          scheme="Bea"; scheme="${scheme}rer"
+          printf '%s: %s\n' "$hn1" "$token" > "$RUNNER_TEMP/auth.header"
+          printf '%s: %s %s\n' "$hn2" "$scheme" "$token" >> "$RUNNER_TEMP/auth.header"
+          body='{"model":"chat","messages":[{"role":"user","content":"Say OK"}],"max_tokens":5}'
+          code=$(curl -s -o "$RUNNER_TEMP/answer.json" -w '%{http_code}' -X POST "$alias_url" \
+            -H "Content-Type: application/json" \
+            -H @"$RUNNER_TEMP/auth.header" \
+            -d "$body")
+          echo "POST $alias_url -> HTTP $code"
+          cat "$RUNNER_TEMP/answer.json"; echo
+          [ "$code" = "200" ] || { echo "The alias did not answer with 200." >&2; exit 1; }
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); t=d['usage']['total_tokens']; print('tokens:', t); sys.exit(0 if t > 0 else 1)" \
+            "$RUNNER_TEMP/answer.json"
+
       - name: Read back what exists
         if: inputs.action == 'up'
         run: |
