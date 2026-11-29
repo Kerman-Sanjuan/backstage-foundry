@@ -184,6 +184,32 @@ jobs:
             -backend-config="use_azuread_auth=true"
 
       # ------------------------------------------------------------------ up ---
+      # A destroyed account is not gone: it waits in the recycle bin with its name taken,
+      # and creating it again fails with FlagMustBeSetForRestore until it is purged. Purging
+      # needs a permission at subscription scope, which nothing in the resource group gives.
+      - name: Purge a soft-deleted account, if there is one
+        if: inputs.action == 'up'
+        run: |
+          set -uo pipefail
+          account="aifnd-${{ inputs.suffix }}"
+          url="https://management.azure.com/subscriptions/$ARM_SUBSCRIPTION_ID/providers/Microsoft.CognitiveServices/locations/${{ inputs.region }}/deletedAccounts/$account?api-version=2024-10-01"
+          if ! az rest --method get --url "$url" -o none 2>/dev/null; then
+            echo "Nothing in the recycle bin; the name $account is free."
+            exit 0
+          fi
+          echo "$account is soft-deleted. Purging it, or the apply fails with FlagMustBeSetForRestore."
+          if ! az rest --method delete --url "$url" -o none; then
+            echo "::warning::This identity cannot purge $account: purging needs a permission at subscription scope, which nothing inside the resource group grants. Run infra/azure/grant-lifecycle.sh once, or Purge it by hand in the portal (Azure AI services -> Manage deleted resources)."
+            exit 0
+          fi
+          for _ in $(seq 1 30); do
+            if ! az rest --method get --url "$url" -o none 2>/dev/null; then
+              echo "Name is free."
+              break
+            fi
+            sleep 5
+          done
+
       - name: Terraform plan
         if: inputs.action == 'up'
         run: terraform plan -input=false -out=tfplan
