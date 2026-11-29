@@ -33,6 +33,18 @@ output "key_expiration" {
   value       = var.key_expiration
 }
 
+# The workspace only accepts PATCH (no PUT), so these cannot be a Terraform resource.
+# The pipeline reads this output and sends it as the patch body after the apply.
+output "workspace_policies_body" {
+  description = "PATCH body for /workspaces/default: the counters the gateway enforces."
+  value       = jsonencode({ properties = { policies = local.workspace_policies } })
+}
+
+output "workspace_id" {
+  description = "The workspace that carries the policies."
+  value       = local.workspace_id
+}
+
 output "limits" {
   description = "The contract in numbers, as the deck prints it."
   value = {

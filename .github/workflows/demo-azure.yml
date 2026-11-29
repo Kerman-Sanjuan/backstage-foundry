@@ -192,6 +192,25 @@ jobs:
         if: inputs.action == 'up'
         run: terraform apply -input=false -auto-approve tfplan
 
+      # `/workspaces/default` has GET and PATCH, no PUT, so azapi cannot own it: it creates
+      # with PUT and gets a 405. Terraform still owns the numbers (they are an output), and
+      # this is the one call that writes them.
+      - name: Apply the gateway policies
+        if: inputs.action == 'up'
+        run: |
+          set -euo pipefail
+          terraform output -raw workspace_policies_body > "$RUNNER_TEMP/policies.json"
+          workspace=$(terraform output -raw workspace_id)
+          echo "PATCH $workspace"
+          az rest --method patch \
+            --url "https://management.azure.com${workspace}?api-version=2026-11-01" \
+            --body @"$RUNNER_TEMP/policies.json" -o none
+          # Read them back: a 200 on the patch is not the same as the gateway enforcing them.
+          az rest --method get \
+            --url "https://management.azure.com${workspace}?api-version=2026-11-01" \
+            --query "properties.policies[].{type:type, scope:scope, counterKey:counterKey, count:count, amount:amount, period:period}" \
+            -o table
+
       - name: Read back what exists
         if: inputs.action == 'up'
         run: |
