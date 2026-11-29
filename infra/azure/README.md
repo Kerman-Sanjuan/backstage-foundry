@@ -139,10 +139,11 @@ grants it **Storage Blob Data Contributor** on that account and asks once before
 | Variable | `AZURE_CLIENT_ID` | application (client) ID |
 | Variable | `AZURE_TENANT_ID` | directory (tenant) ID |
 | Variable | `AZURE_SUBSCRIPTION_ID` | subscription ID |
-| Variable | `AZURE_TFSTATE_RG` | `rg-ksm-acl-tfstate-we-01` |
-| Variable | `AZURE_TFSTATE_SA` | `sttfksmaclaigwwe01` |
-| Variable | `AZURE_TFSTATE_CONTAINER` | `tfstate` |
 | Variable | `AZURE_MODEL_VERSION` | optional: leave it empty and the pipeline reads the version from the region |
+
+Three identifiers and nothing else. The resource group is an input of the workflow, and the
+state storage account name is derived from it (`sttf` + the name without `rg-` or dashes), so
+neither is a variable that can drift.
 
 `AZURE_MODEL_VERSION` is optional on purpose: model versions are per region and they change.
 If the variable is empty the pipeline asks the region for the current one, and fails loudly if

@@ -81,6 +81,9 @@ env:
   TF_VAR_alert_email: ${{ inputs.alert_email }}
   RG: ${{ inputs.resource_group }}
   GW: gw-${{ inputs.suffix }}
+  # Same rule that produced sttfksmacledawe01 for the EDA talk: sttf + the group name
+  # without rg- and without dashes.
+  STATE_CONTAINER: tfstate
 
 jobs:
   lifecycle:
@@ -116,6 +119,33 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
+      # Two things the pipeline cannot create for itself: the resource providers (a
+      # subscription-level action) and the state storage account (data-plane access to it
+      # is what the backend needs, and granting that needs directory rights).
+      - name: Check the providers and the state
+        run: |
+          set -euo pipefail
+          missing=""
+          for ns in Microsoft.ApiManagement Microsoft.CognitiveServices Microsoft.Storage; do
+            state=$(az provider show -n "$ns" --query registrationState -o tsv 2>/dev/null || echo Unknown)
+            echo "$ns: $state"
+            [ "$state" = "Registered" ] || missing="$missing $ns"
+          done
+          if [ -n "$missing" ]; then
+            echo "Not registered:$missing" >&2
+            echo "Register them once, with a human account: for ns in$missing; do az provider register -n \$ns --wait; done" >&2
+            exit 1
+          fi
+
+          STATE_SA="sttf$(echo "$RG" | sed 's/^rg-//; s/-//g')"
+          echo "STATE_SA=$STATE_SA" >> "$GITHUB_ENV"
+          if ! az storage account show -n "$STATE_SA" -g "$RG" -o none 2>/dev/null; then
+            echo "No state storage account $STATE_SA in $RG." >&2
+            echo "Run ./infra/azure/bootstrap.sh --resource-group $RG --app-id <APP_ID> --email <addr> once." >&2
+            exit 1
+          fi
+          echo "state: $STATE_SA / $STATE_CONTAINER"
+
       # Model versions are per region and they change. The variable wins if it is set;
       # otherwise the version is read from the region instead of being hardcoded here.
       - name: Resolve model version
@@ -144,9 +174,9 @@ jobs:
         run: |
           set -euo pipefail
           terraform init -input=false \
-            -backend-config="resource_group_name=${{ vars.AZURE_TFSTATE_RG }}" \
-            -backend-config="storage_account_name=${{ vars.AZURE_TFSTATE_SA }}" \
-            -backend-config="container_name=${{ vars.AZURE_TFSTATE_CONTAINER }}" \
+            -backend-config="resource_group_name=${{ inputs.resource_group }}" \
+            -backend-config="storage_account_name=$STATE_SA" \
+            -backend-config="container_name=$STATE_CONTAINER" \
             -backend-config="key=foundry-backstage.tfstate" \
             -backend-config="use_azuread_auth=true"
 
@@ -205,18 +235,22 @@ jobs:
         if: inputs.action == 'down'
         run: terraform destroy -input=false -auto-approve
 
-      - name: Wait until the resource group is gone
+      - name: Check nothing of the demo is left
         if: inputs.action == 'down'
         run: |
           set -uo pipefail
-          # Do not trust the job being accepted: wait for the group to stop existing.
+          # The group is yours, not Terraform's: destroy empties it, it does not delete it.
+          # So do not wait for it to disappear; check that the demo's resources are gone.
           for i in $(seq 1 40); do
-            if [ "$(az group exists -n "$RG")" = "false" ]; then
-              echo "Resource group gone."
+            left=$(az resource list -g "$RG" \
+              --query "[?starts_with(type,'Microsoft.ApiManagement/aigateways') || starts_with(type,'Microsoft.CognitiveServices/accounts')].name" \
+              -o tsv | wc -l)
+            if [ "$left" -eq 0 ]; then
+              echo "Demo resources gone. The resource group $RG is still there, as it should be."
               exit 0
             fi
-            echo "still there ($i/40)"
+            echo "$left resource(s) still there ($i/40)"
             sleep 15
           done
-          echo "Resource group still exists after ten minutes." >&2
+          echo "Resources still present after ten minutes; list them with az resource list -g $RG" >&2
           exit 1
