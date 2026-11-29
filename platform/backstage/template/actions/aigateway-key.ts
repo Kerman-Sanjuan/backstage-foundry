@@ -17,17 +17,19 @@
  *    the caller, it does not scope permissions), which is why it is treated as a secret and
  *    not as a config value.
  *
- * Not applied anywhere in this repository (no Azure subscription). The documented surface
- * for this operation is the CLI extension, in preview:
+ * Not applied anywhere in this repository (no Azure subscription). The contract below is the
+ * published one, not an inference:
  *
- *   az aigateway api-key create -g <rg> --gateway-name <gw> -n <key>
- *   az aigateway api-key update -n <key> --expiration-date <ISO8601>
- *   az aigateway api-key list-secrets -n <key> --query primaryKey
+ *   PUT  .../aigateways/{gateway}/apiKeys/{name}          create or update
+ *   GET  .../aigateways/{gateway}/apiKeys/{name}          read (never returns the value)
+ *   POST .../aigateways/{gateway}/apiKeys/{name}/listSecrets   read the value
  *
- * The request below follows the resource-provider contract of the same API version as the
- * resource (2026-11-01). Before trusting it: create one key with the CLI, read the resource
- * back with `az rest --url .../apiKeys?api-version=2026-11-01` and compare the shape. If the
- * provider exposes a different sub-resource name, this is the one line that changes.
+ *   Microsoft.ApiManagement/aigateways/apiKeys, api-version 2026-11-01
+ *   Azure/azure-rest-api-specs, .../AIGateway/stable/2026-11-01/openapi.json
+ *
+ * Never call listSecrets from this action: the value would end up in the scaffolder task
+ * output, which is a log. The key is created, its name is returned, and a human or a job with
+ * the right identity moves the value to the vault.
  */
 
 import { createTemplateAction } from '@backstage/plugin-scaffolder-node';
