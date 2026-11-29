@@ -40,10 +40,27 @@ variable "model_version" {
         --query "[?model.name=='gpt-4o-mini'].model.version" -o tsv
   EOT
   type        = string
+  # A destroy still evaluates the configuration, and the resolver only runs for `up`.
+  default = "2024-07-18"
 
   validation {
     condition     = can(regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}", var.model_version))
     error_message = "Needs a version such as 2024-07-18. Run the az cognitiveservices model list command in the description."
+  }
+}
+
+variable "model_sku" {
+  description = <<-EOT
+    SKU of the deployment. `Standard` is regional and not offered for every model in every
+    region; `GlobalStandard` usually is. The pipeline resolves a pair that actually exists
+    (infra/azure/resolve-model.py) instead of hardcoding one.
+  EOT
+  type        = string
+  default     = "GlobalStandard"
+
+  validation {
+    condition     = contains(["Standard", "DataZoneStandard", "GlobalStandard", "GlobalBatch"], var.model_sku)
+    error_message = "One of: Standard, DataZoneStandard, GlobalStandard, GlobalBatch."
   }
 }
 

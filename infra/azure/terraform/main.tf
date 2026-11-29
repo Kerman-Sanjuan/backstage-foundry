@@ -49,8 +49,10 @@ resource "azurerm_cognitive_deployment" "chat" {
     version = var.model_version
   }
 
+  # The SKU is not decoration: `Standard` (regional) is not offered for every model in
+  # every region, and asking for the wrong one fails the apply with InvalidResourceProperties.
   sku {
-    name     = "Standard"
+    name     = var.model_sku
     capacity = var.model_capacity
   }
 }
