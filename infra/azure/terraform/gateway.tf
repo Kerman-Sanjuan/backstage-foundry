@@ -42,49 +42,43 @@ resource "azapi_resource" "gateway" {
 
 # The workspace is created with the gateway and it is always called `default`.
 # Its policies are counters that aggregate across the workspace: that is what
-# `scope = workspace` means in the policy body.
-resource "azapi_update_resource" "workspace_policies" {
-  type        = "Microsoft.ApiManagement/aigateways/workspaces@2026-11-01"
-  resource_id = local.workspace_id
-
-  body = {
-    properties = {
-      policies = [
-        {
-          type       = "tokenLimit"
-          scope      = "workspace"
-          count      = var.token_limit_per_caller
-          period     = "minute"
-          counterKey = ["identity"]
-        },
-        {
-          type       = "costLimit"
-          scope      = "workspace"
-          id         = "team-monthly-spend"
-          amount     = var.cost_limit_per_caller_usd
-          period     = "month"
-          counterKey = ["identity"]
-        },
-        {
-          type       = "requestRateLimit"
-          scope      = "workspace"
-          count      = var.shared_request_ceiling
-          period     = "month"
-          counterKey = []
-        },
-        {
-          type       = "costLimit"
-          scope      = "workspace"
-          id         = "gateway-monthly-spend"
-          amount     = var.shared_cost_ceiling_usd
-          period     = "month"
-          counterKey = []
-        },
-      ]
-    }
-  }
-
-  depends_on = [azapi_resource.gateway]
+# `scope = workspace` means in the body. They cannot be a Terraform resource here:
+# `/workspaces/default` supports GET and PATCH only, so azapi (which creates with PUT)
+# gets a 405. The list lives in a local, is published as an output, and the pipeline
+# PATCHes it after the apply. One source of the numbers, one place that writes them.
+locals {
+  workspace_policies = [
+    {
+      type       = "tokenLimit"
+      scope      = "workspace"
+      count      = var.token_limit_per_caller
+      period     = "minute"
+      counterKey = ["identity"]
+    },
+    {
+      type       = "costLimit"
+      scope      = "workspace"
+      id         = "team-monthly-spend"
+      amount     = var.cost_limit_per_caller_usd
+      period     = "month"
+      counterKey = ["identity"]
+    },
+    {
+      type       = "requestRateLimit"
+      scope      = "workspace"
+      count      = var.shared_request_ceiling
+      period     = "month"
+      counterKey = []
+    },
+    {
+      type       = "costLimit"
+      scope      = "workspace"
+      id         = "gateway-monthly-spend"
+      amount     = var.shared_cost_ceiling_usd
+      period     = "month"
+      counterKey = []
+    },
+  ]
 }
 
 # Foundry as a model provider. `modelProviderType: Foundry` plus the account resource id is
@@ -115,7 +109,7 @@ resource "azapi_resource" "model_provider" {
 
   schema_validation_enabled = false
 
-  depends_on = [azapi_update_resource.workspace_policies]
+  depends_on = [azapi_resource.gateway]
 }
 
 # The model the gateway publishes. `deployment.resourceId` points at the Foundry deployment,
