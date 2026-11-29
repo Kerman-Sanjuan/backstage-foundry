@@ -93,7 +93,7 @@ variable "cost_limit_per_caller_usd" {
 }
 
 variable "shared_request_ceiling" {
-  description = "Requests per month for the whole gateway, shared counter (counterKey: []). This is the one that guarantees a number of calls: no caller walks past it."
+  description = "Requests per month for the whole gateway, shared counter (counterKey: []). This is the one that guarantees a number of calls: no caller walks past it. The gateway caps a request-limit window at 300, so the policy is written per day (this value divided by 30)."
   type        = number
   default     = 9000
 }
