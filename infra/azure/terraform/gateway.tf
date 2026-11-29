@@ -68,10 +68,12 @@ locals {
       counterKey = ["identity"]
     },
     {
+      # The renewal window of a request limit cannot exceed 300, so a month does not fit
+      # here: the monthly ceiling is expressed per day. 9000 a month is 300 a day.
       type       = "requestRateLimit"
       scope      = "workspace"
-      count      = var.shared_request_ceiling
-      period     = "PT720H"
+      count      = ceil(var.shared_request_ceiling / 30)
+      period     = "day"
       counterKey = []
     },
     {
