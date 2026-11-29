@@ -128,9 +128,10 @@ resource "azapi_resource" "model" {
         modelName    = var.model_name
         modelVersion = var.model_version
       }
-      # No supportedEndpoints here: the field takes a relative path ("/chat/completions"),
-      # not an operation name, and it is optional. The gateway derives the native endpoints
-      # from the provider; guessing a path here only earns a ValidationError.
+      # The contract marks this optional; the service does not: without it the PUT fails
+      # with "supportedEndpoints is required". The value is a wire path, not an operation
+      # name — ["chatCompletions"] was rejected with a ValidationError.
+      supportedEndpoints = ["/chat/completions"]
     }
   }
 
