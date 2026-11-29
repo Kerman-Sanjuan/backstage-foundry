@@ -15,38 +15,65 @@ that sees a caller identity on every request.
 
 ## Tokens, not requests
 
-`llm-token-limit` counts **prompt + completion tokens**, per `counter-key`, over a rate
-(tokens per minute) or a quota (hourly to yearly), or both. Exceeding the rate returns
-`429`; exceeding the quota returns `403`.
-
 A 200-token answer and a 30 000-token summary are one request each. Any limit expressed in
 requests is a limit on nothing.
 
-```xml
-<llm-token-limit
-    counter-key="@(context.Subscription.Id)"
-    tokens-per-minute="500"
-    estimate-prompt-tokens="true"
-    remaining-tokens-header-name="x-remaining-tokens" />
+The gateway that the talk uses is **Azure AI Gateway**, its own resource
+(`Microsoft.ApiManagement/aigateways`), and its policies are **JSON**. This is
+`platform/policies/ai-gateway-policies.json`, in full:
+
+```json
+[
+  {
+    "type": "tokenLimit", "scope": "workspace",
+    "count": 20000, "period": "minute",
+    "counterKey": ["identity"]
+  },
+  {
+    "type": "costLimit", "id": "team-monthly-spend",
+    "scope": "workspace", "amount": 25,
+    "period": "month", "counterKey": ["identity"]
+  }
+]
 ```
 
-`estimate-prompt-tokens="true"` makes the gateway estimate before forwarding, which is what
-stops an oversized prompt from reaching the backend and only then being refused.
+Two policies, one idea: `counterKey: ["identity"]` gives **one counter per caller**, so the
+limit and the spend belong to a team and not to the gateway as a whole. A caller over the
+rate gets `429` with `Retry-After` and the backend is never called.
+
+`costLimit` is an **estimate** (the documentation says admitted or concurrent requests can
+overshoot it). It is a fence, not an accountant.
+
+## The key is the counter
+
+A runtime API key is what the template creates for the team. It is also the thing that gets
+counted, so the key name travels with the cost report and with the telemetry.
+
+Two things to say out loud, because someone will ask:
+
+- **The key identifies the caller, it does not scope permissions.** One key gives access to
+  everything published on that gateway. Per-resource permissions are Entra ID, not the key.
+- **So the key is a secret, not config.** It goes to the vault, it has an expiry, and the
+  platform template never returns it: it returns the key *name*.
 
 ## The state of the tooling, as of late 2026
 
-This moved, and the talk has to reflect it:
+This moved during 2026, and the talk has to reflect it:
 
-- **APIM as an AI gateway**: still supported, not deprecated. Policies live in APIM.
-- **Azure AI Gateway**: a distinct resource type with its own management experience
-  (`az aigateway`), separate from API Management.
-- **AI gateway inside Foundry**: a preview integration that exposes gateway-managed models
-  and tools to projects.
+- **Azure AI Gateway**: GA since 17-nov-2026 as its own resource, API `2026-11-01`, JSON
+  policies, `az aigateway` extension (still in preview). 10 000 requests per gateway per
+  month free, billing starts 1-ene-2027.
+- **APIM as an AI gateway**: still supported, not deprecated. Its policies are XML
+  (`llm-token-limit`), and the `AIGateway` SKU of APIM only keeps existing resources alive
+  until 15-ene-2027.
 - **Token limits are no longer created or edited in the Foundry portal.** Existing settings
-  remain visible read-only; changes are made in APIM policy XML or through code.
+  remain visible read-only; changes are made in the gateway policy or through code.
+- **Private networking is not GA**: inbound private link, VNet outbound integration and the
+  gateway-as-a-connection-inside-Foundry are all preview. Do not sell a closed private path
+  end to end.
 
-That last point is worth saying out loud in a room full of Azure architects: if your slide
-says "configure the token limit in Foundry", it is out of date. It is a policy now.
+That last bullet is worth saying in a room full of Azure architects: if your slide says
+"configure the token limit in Foundry", it is out of date. It is a policy now.
 
 ## Why a gateway and not just Foundry's quotas
 
@@ -66,7 +93,7 @@ A gateway earns its place when several callers **share** model capacity and you 
 
 ## The honest caveat
 
-Gateway controls apply only to traffic routed through the gateway. A team with a key to the
-model endpoint bypasses every policy you wrote. Closing that requires denying direct model
-deployments in spoke projects (Azure Policy) and restricting the backend to the gateway's
-managed identity — which is a governance decision, not a gateway feature.
+Gateway controls apply only to traffic routed through the gateway. A team that keeps a key
+to the model endpoint bypasses every policy you wrote. Closing that is not a gateway
+feature: it is `local_auth_enabled = false` on the Foundry resource plus RBAC, and Azure
+Policy to deny direct model deployments in spoke projects.

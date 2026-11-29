@@ -5,8 +5,8 @@ production. Only the transport changes: a JSON file on disk, or an HTTPS call to
 deployment the platform gave you.
 
 Live mode talks OpenAI-compatible chat completions, which is what a Foundry project
-exposes. Point FOUNDRY_ENDPOINT at the APIM GenAI gateway instead of the project and the
-caller identity becomes the attribution key — same code, different URL.
+exposes. Point FOUNDRY_ENDPOINT at the AI Gateway instead of the project and the caller
+identity becomes the attribution key: same code, different URL.
 """
 
 from __future__ import annotations

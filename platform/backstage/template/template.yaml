@@ -92,11 +92,11 @@ spec:
         deployment: ${{ parameters.model }}
         tpm: ${{ parameters.tpm }}
 
-    # The team's counter in the AI gateway: one subscription, scoped to the model API.
-    # Tokens are counted per subscription, so this is what makes attribution possible.
+    # The team's counter in the gateway: one runtime key. The policies count tokens and
+    # cost per key (counterKey: ["identity"]), so this is what makes attribution possible.
     - id: gateway
-      name: Give the team a place in the AI gateway
-      action: apim:ensure-subscription
+      name: Give the team its key in the AI gateway
+      action: aigateway:ensure-key
       input:
         project: ${{ parameters.name }}
         owner: ${{ parameters.owner }}

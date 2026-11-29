@@ -35,7 +35,7 @@ The talk spends ten minutes on this table. It is the whole argument.
 | **Azure AI Foundry** | the resource (network, security, model deployments), projects, quotas, OTel traces to App Insights, evaluations | who owns the repository, whether the team follows the rules, when a release may ship |
 | **Backstage** | the catalog (owner, dependencies) and the template that creates the repo | deployments, evaluations. There is **no official Foundry plugin** — the Azure scaffolder module publishes to Azure DevOps, so the action is yours to write |
 | **GitHub** | the generated repo, the PR, the required check, federated OIDC to Azure | which model to use. It executes what you tell it |
-| **APIM (GenAI gateway)** | token-based TPM per consumer, chargeback per team/project | model quality |
+| **Azure AI Gateway** | per-caller token limits and cost on shared capacity, attribution by key, stable aliases | model quality, permissions per model (the key is gateway-wide) |
 
 > The portal tells you what exists. The repository tells you what is allowed.
 

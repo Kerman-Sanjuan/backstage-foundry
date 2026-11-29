@@ -75,8 +75,8 @@ Ronda 3. Responde al feedback: más técnico, menos ventas, con demo en vivo en 
 **Spoken:** Validar al llamante, limitar tokens por equipo, añadir la cabecera de atribución, llegar a Foundry con identidad gestionada. Qué ofrece: límites, atribución, alias estables. Cómo habilita: un equipo nuevo comparte capacidad sin poder gastar sin límite.
 
 ## 11 · gateway-policy (code)
-**Says:** La política `llm-token-limit` en doce líneas.
-**Spoken:** Se enseña el XML real de `platform/policies/llm-token-limit.xml`: `counter-key` por suscripción, tokens por minuto, estimación de tokens del prompt, cabecera de atribución, identidad gestionada.
+**Says:** La política son dos políticas JSON: techo de tokens por llamante y techo de coste.
+**Spoken:** Se enseña el JSON real de `platform/policies/ai-gateway-policies.json`: `counterKey: ["identity"]` da un contador por llamante, `tokenLimit` por minuto y `costLimit` mensual. El de coste es una estimación: peticiones concurrentes pueden pasarse. La clave identifica al que llama; no acota permisos, eso es Entra ID.
 
 ## 12 · foundry (diagram)
 **Says:** Foundry: el recurso gobierna, los proyectos desarrollan.
@@ -95,7 +95,7 @@ Ronda 3. Responde al feedback: más técnico, menos ventas, con demo en vivo en 
 
 ## 15 · demo-2 (demo en vivo, Azure)
 **Says:** Demo 2: la misma llamada por el gateway, con y sin cuota.
-**Spoken:** Llamada al gateway con la clave del equipo: 200 y cabeceras `x-remaining-tokens`. Segunda llamada superando la cuota: 429. Luego el bypass: una llamada directa al endpoint de Foundry con la red cerrada falla. (unverified: depende de que el laboratorio tenga APIM y Foundry desplegados; ver pregunta 3.)
+**Spoken:** Llamada al gateway con la clave que acaba de crear el formulario: 200. Segunda llamada por encima del techo: 429 con Retry-After, y el otro equipo no se entera. Se cierra en Monitoring: llamadas y coste estimado por clave. Sin cabeceras de tokens: esas eran de API Management. (unverified: depende de tener suscripción y el gateway desplegados.)
 
 ## 16 · gate (code + gate-run)
 **Says:** El gate cabe en ocho líneas y se ejecuta en cada PR.
@@ -173,9 +173,26 @@ Por eso la charla se posiciona como industrializacion, no como otra sesion de ga
 - `limits`: el comando de la diapositiva no hacia nada, porque en los fixtures el campo esta escapado. El que funciona lleva comillas escapadas y hace 40 sustituciones.
 - `split` gana un `caption` opcional y se alinea arriba, no centrado: la diapositiva nueva tiene pie y las tarjetas quedan bajo el titular.
 
+## Ronda 8 (Azure AI Gateway, 29 de noviembre)
+
+Decidido: la charla usa **Azure AI Gateway** (recurso propio, GA el 17-nov-2026), no APIM. Coherente con
+la sala, que lo ha visto una hora antes, y gratis hasta el 1-ene-2027.
+
+- `platform/policies/ai-gateway-policies.json` sustituye al XML `llm-token-limit.xml`: `tokenLimit` y
+  `costLimit` con `counterKey: ["identity"]`, un contador por llamante.
+- La acción de la plantilla pasa a `aigateway:ensure-key` (`aigateway-key.ts`, 123 líneas): crea la clave
+  del equipo, caducidad de 90 días por defecto y nunca devuelve el valor.
+- Se cae el discurso de la cabecera de atribución y de la cuota por suscripción. Lo que se dice ahora: la
+  clave identifica al que llama, no acota permisos (eso es Entra ID), y los contadores se leen en Monitoring.
+- El bypass ya no necesita red privada: `local_auth_enabled = false` en Foundry más RBAC.
+- Aviso para las notas: la extensión `az aigateway` sigue en preview y la doc web y la de la extensión
+  discrepan en los nombres de campo (`count`/`period` frente a `callsPerPeriod`/`periodSeconds`). Aplicar y
+  leer de vuelta antes de creerse el techo.
+
 ## Pendiente
 
-- Decidir gateway para la demo: Azure AI Gateway (recurso propio, JSON, 10.000 peticiones gratis al mes hasta el 1 de enero de 2027) o API Management (XML, suscripciones). Cambia la accion de la plantilla, la diapositiva de politica y dos diagramas.
+- Registrar `aigateway:ensure-key` en el backend del portal y darle identidad en Azure, o el paso del gateway del formulario no existe.
+- Verificar contra un gateway real el JSON de politicas y la ruta REST de la clave (la CLI documentada es `az aigateway api-key`).
 - Confirmar suscripcion de Azure con permiso para crear Foundry y gateway. Sin ella, las demos 1 y 2 son grabacion.
 - Registrar las acciones de la plantilla en el backend de Backstage y darle identidad a Azure (1 o 2 dias de trabajo).
 - Confirmar que hay un Backstage desplegado para la charla (backstage.k3rman.com no sirve la plantilla con las acciones).
