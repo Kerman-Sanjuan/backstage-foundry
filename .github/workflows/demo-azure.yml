@@ -148,20 +148,23 @@ jobs:
 
       # Model versions are per region and they change. The variable wins if it is set;
       # otherwise the version is read from the region instead of being hardcoded here.
-      - name: Resolve model version
+      # Version AND sku: both are per region, and asking for a pair that does not exist
+      # fails the apply with InvalidResourceProperties ('SKU Standard is not supported in
+      # this region'). Everything offered is printed, so the log says why this pair.
+      - name: Resolve the model, version and sku for this region
+        if: inputs.action == 'up'
         run: |
           set -euo pipefail
-          version="${{ vars.AZURE_MODEL_VERSION }}"
-          if [ -z "$version" ]; then
-            version=$(az cognitiveservices model list -l "$TF_VAR_location" \
-              --query "[?model.name=='$TF_VAR_model_name'].model.version | [0]" -o tsv)
-          fi
-          if [ -z "$version" ] || [ "$version" = "None" ]; then
-            echo "No version found for $TF_VAR_model_name in $TF_VAR_location." >&2
-            exit 1
-          fi
-          echo "model: $TF_VAR_model_name $version"
-          echo "TF_VAR_model_version=$version" >> "$GITHUB_ENV"
+          az cognitiveservices model list -l "$TF_VAR_location" -o json > "$RUNNER_TEMP/models.json"
+          pair=$(python3 "$GITHUB_WORKSPACE/infra/azure/resolve-model.py" \
+            "$RUNNER_TEMP/models.json" "$TF_VAR_model_name" "${{ vars.AZURE_MODEL_VERSION }}")
+          version="${pair%%$'\t'*}"
+          sku="${pair##*$'\t'}"
+          echo "model: $TF_VAR_model_name $version $sku"
+          {
+            echo "TF_VAR_model_version=$version"
+            echo "TF_VAR_model_sku=$sku"
+          } >> "$GITHUB_ENV"
 
       # A fixed date would churn the plan on every run; the expiry is resolved here, from
       # ttl_days, so a forgotten key stops working on its own.
