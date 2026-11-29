@@ -40,6 +40,11 @@ output "workspace_policies_body" {
   value       = jsonencode({ properties = { policies = local.workspace_policies } })
 }
 
+output "gateway_id" {
+  description = "The gateway itself, the parent of the keys."
+  value       = local.gateway_id
+}
+
 output "workspace_id" {
   description = "The workspace that carries the policies."
   value       = local.workspace_id
