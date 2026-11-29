@@ -1,0 +1,89 @@
+# The whole demo lives in one resource group. `terraform destroy` is the teardown: no list
+# of resources to remember, no charge left behind.
+
+resource "azurerm_resource_group" "demo" {
+  name     = "rg-aigw-demo-${var.suffix}"
+  location = var.location
+
+  tags = {
+    purpose    = "azure-cloud-lab-talk"
+    expires    = var.key_expiration
+    managed-by = "terraform"
+  }
+}
+
+# Foundry: the resource is the governance boundary (network, keys, deployments).
+# `local_auth_enabled = false` is the part the talk claims: a key to the model endpoint is
+# not enough to skip the gateway. The gateway reaches the model with its own identity.
+resource "azurerm_cognitive_account" "foundry" {
+  name                          = "aifnd-${var.suffix}"
+  location                      = azurerm_resource_group.demo.location
+  resource_group_name           = azurerm_resource_group.demo.name
+  kind                          = "AIServices"
+  sku_name                      = "S0"
+  custom_subdomain_name         = "aifnd-${var.suffix}"
+  local_auth_enabled            = false
+  public_network_access_enabled = true
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  tags = azurerm_resource_group.demo.tags
+}
+
+# One small deployment: the lowest capacity Foundry allows. It caps the damage per minute
+# on its own, before any gateway policy runs.
+resource "azurerm_cognitive_deployment" "chat" {
+  name                 = var.model_name
+  cognitive_account_id = azurerm_cognitive_account.foundry.id
+
+  model {
+    format  = "OpenAI"
+    name    = var.model_name
+    version = var.model_version
+  }
+
+  sku {
+    name     = "Standard"
+    capacity = var.model_capacity
+  }
+}
+
+# The gateway calls the model as itself, never as the caller. This is the assignment that
+# makes that true; without it the gateway answers 401 and nobody knows why.
+resource "azurerm_role_assignment" "gateway_calls_foundry" {
+  scope                = azurerm_cognitive_account.foundry.id
+  role_definition_name = "Cognitive Services User"
+  principal_id         = azapi_resource.gateway.identity[0].principal_id
+}
+
+# A budget warns. It does not stop anything: on pay-as-you-go the hard stop is `destroy`.
+resource "azurerm_consumption_budget_resource_group" "demo" {
+  name              = "budget-aigw-demo-${var.suffix}"
+  resource_group_id = azurerm_resource_group.demo.id
+  amount            = var.budget_amount
+
+  time_period {
+    start_date = formatdate("YYYY-MM-01'T'00:00:00Z", timestamp())
+  }
+
+  notification {
+    enabled        = true
+    operator       = "GreaterThan"
+    threshold      = 50
+    contact_emails = [var.alert_email]
+  }
+
+  notification {
+    enabled        = true
+    operator       = "GreaterThan"
+    threshold      = 100
+    contact_emails = [var.alert_email]
+  }
+
+  lifecycle {
+    # The start date has to be the first of the current month; it moves on its own.
+    ignore_changes = [time_period]
+  }
+}

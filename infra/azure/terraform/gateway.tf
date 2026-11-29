@@ -1,0 +1,198 @@
+# The gateway and everything under it, through azapi against the published contract.
+# Schema validation is off on purpose: azapi ships a snapshot of the ARM schemas, and this
+# resource type is newer than that snapshot. The bodies below are copied from the official
+# examples of api-version 2026-11-01, not written from memory.
+
+locals {
+  gateway_id   = azapi_resource.gateway.id
+  workspace_id = "${local.gateway_id}/workspaces/default"
+  provider_id  = "${local.workspace_id}/modelProviders/foundry"
+  model_id     = "${local.provider_id}/models/${var.model_name}"
+  foundry_url  = trimsuffix(azurerm_cognitive_account.foundry.endpoint, "/")
+}
+
+resource "azapi_resource" "gateway" {
+  type      = "Microsoft.ApiManagement/aigateways@2026-11-01"
+  name      = "aigw-${var.suffix}"
+  parent_id = azurerm_resource_group.demo.id
+  location  = azurerm_resource_group.demo.location
+  tags      = azurerm_resource_group.demo.tags
+
+  # SystemAssigned is what lets the gateway call Foundry with its own identity.
+  identity {
+    type = "SystemAssigned"
+  }
+
+  body = {
+    sku = {
+      name = "Standard"
+    }
+    properties = {
+      publicNetworkAccess = "Enabled"
+    }
+  }
+
+  schema_validation_enabled = false
+
+  # The frontend hostname only exists after the create, and it is read from the response.
+  response_export_values = ["properties.frontend.defaultHostname"]
+}
+
+# The workspace is created with the gateway and it is always called `default`.
+# Its policies are counters that aggregate across the workspace: that is what
+# `scope = workspace` means in the policy body.
+resource "azapi_update_resource" "workspace_policies" {
+  type        = "Microsoft.ApiManagement/aigateways/workspaces@2026-11-01"
+  resource_id = local.workspace_id
+
+  body = {
+    properties = {
+      policies = [
+        {
+          type       = "tokenLimit"
+          scope      = "workspace"
+          count      = var.token_limit_per_caller
+          period     = "minute"
+          counterKey = ["identity"]
+        },
+        {
+          type       = "costLimit"
+          scope      = "workspace"
+          id         = "team-monthly-spend"
+          amount     = var.cost_limit_per_caller_usd
+          period     = "month"
+          counterKey = ["identity"]
+        },
+        {
+          type       = "requestRateLimit"
+          scope      = "workspace"
+          count      = var.shared_request_ceiling
+          period     = "month"
+          counterKey = []
+        },
+        {
+          type       = "costLimit"
+          scope      = "workspace"
+          id         = "gateway-monthly-spend"
+          amount     = var.shared_cost_ceiling_usd
+          period     = "month"
+          counterKey = []
+        },
+      ]
+    }
+  }
+
+  depends_on = [azapi_resource.gateway]
+}
+
+# Foundry as a model provider. `modelProviderType: Foundry` plus the account resource id is
+# the whole registration; the managed identity in `authentication` is the same one the role
+# assignment grants `Cognitive Services User`.
+resource "azapi_resource" "model_provider" {
+  type      = "Microsoft.ApiManagement/aigateways/workspaces/modelProviders@2026-11-01"
+  name      = "foundry"
+  parent_id = local.workspace_id
+
+  body = {
+    properties = {
+      modelProviderType = "Foundry"
+      displayName       = "Foundry ${var.suffix}"
+      foundry = {
+        endpoint = {
+          url = local.foundry_url
+        }
+        resourceIds = [azurerm_cognitive_account.foundry.id]
+      }
+      authentication = {
+        managedIdentity = {
+          resource = "https://cognitiveservices.azure.com"
+        }
+      }
+    }
+  }
+
+  schema_validation_enabled = false
+
+  depends_on = [azapi_update_resource.workspace_policies]
+}
+
+# The model the gateway publishes. `deployment.resourceId` points at the Foundry deployment,
+# `modelName` is what the client sends.
+resource "azapi_resource" "model" {
+  type      = "Microsoft.ApiManagement/aigateways/workspaces/modelProviders/models@2026-11-01"
+  name      = var.model_name
+  parent_id = local.provider_id
+
+  body = {
+    properties = {
+      displayName = var.model_name
+      description = "Demo model, capacity 1k TPM"
+      deployment = {
+        resourceId   = azurerm_cognitive_deployment.chat.id
+        modelName    = var.model_name
+        modelVersion = var.model_version
+      }
+      supportedEndpoints = ["chatCompletions"]
+    }
+  }
+
+  schema_validation_enabled = false
+
+  depends_on = [azapi_resource.model_provider]
+}
+
+# A stable name in front of the model. The application changes nothing when the backend
+# model changes; this is the promise the alias keeps.
+resource "azapi_resource" "alias" {
+  type      = "Microsoft.ApiManagement/aigateways/workspaces/aliases@2026-11-01"
+  name      = "chat"
+  parent_id = local.workspace_id
+
+  body = {
+    properties = {
+      aliasName   = "chat"
+      description = "Stable name served by the gateway"
+      backendModels = [
+        {
+          resourceId = local.model_id
+          priority   = 0
+          weight     = 1
+        },
+      ]
+      selectionOrder = ["priority"]
+    }
+  }
+
+  schema_validation_enabled = false
+
+  depends_on = [azapi_resource.model]
+}
+
+# One key per team. The key is the counter: token limit, cost limit and the attribution in
+# Monitoring are all keyed on it. Values are never returned to Terraform, so they never
+# reach the state file; read one with:
+#   az rest --method post --url ".../apiKeys/<name>/listSecrets?api-version=2026-11-01"
+resource "azapi_resource" "api_key" {
+  for_each = toset(var.teams)
+
+  type      = "Microsoft.ApiManagement/aigateways/apiKeys@2026-11-01"
+  name      = each.value
+  parent_id = local.gateway_id
+
+  body = {
+    properties = {
+      displayName    = each.value
+      expirationDate = var.key_expiration
+    }
+  }
+
+  schema_validation_enabled = false
+
+  depends_on = [azapi_resource.alias]
+
+  lifecycle {
+    # The key values are secrets the API generates and never returns; re-reading the
+    # resource must not look like a change.
+    ignore_changes = [body]
+  }
+}

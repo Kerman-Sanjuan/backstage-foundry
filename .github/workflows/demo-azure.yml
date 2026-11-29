@@ -1,12 +1,17 @@
 name: demo azure
 
-# One button up, one button down. Nothing here runs on a push: the only way to create
-# or delete the demo infrastructure is a human dispatching this workflow.
+# One button up, one button down, both driven by Terraform in infra/azure/terraform.
+# Nothing here runs on a push: the only way to create or delete the demo infrastructure is
+# a human dispatching this workflow.
 #
-# Why a lifecycle and not a deploy: the demo needs a Foundry account, a gateway and
-# two keys for a week. Leaving them up costs money for no reason, and the failure this
-# design removes is exactly that: forgetting to tear it down. The keys also carry an
-# expiry, so even a forgotten teardown stops working on its own.
+# Why a lifecycle and not a deploy: the demo needs a Foundry account, a gateway and two
+# keys for a week. Leaving them up costs money for no reason, and the failure this design
+# removes is exactly that: forgetting to tear it down. The keys also carry an expiry, so
+# even a forgotten teardown stops working on its own.
+#
+# Auth: service principal with a client secret, stored as the repository secret
+# AZURE_CLIENT_SECRET. It is read as ARM_CLIENT_SECRET, which is what both Terraform and
+# `az login --service-principal` expect, so the value never appears on a command line.
 
 on:
   workflow_dispatch:
@@ -36,12 +41,8 @@ on:
         description: "Foundry capacity in thousands of tokens per minute. 1 is the smallest ceiling"
         type: string
         default: "1"
-      ip_allow:
-        description: "Optional: your public CIDR, e.g. 88.0.0.0/24. Empty means no IP filter"
-        type: string
-        default: ""
       alert_email:
-        description: "Optional: email for the monthly budget alert"
+        description: "Email for the budget warnings (only used by up)"
         type: string
         default: ""
       ttl_days:
@@ -49,32 +50,38 @@ on:
         type: string
         default: "7"
 
-# No stored credentials: the runner federates into Azure with OIDC.
 permissions:
   contents: read
-  id-token: write
 
-# Two dispatches in parallel would fight over the same names. One at a time.
+# Two dispatches in parallel would fight over the same state file and the same names.
 concurrency:
-  group: demo-azure
+  group: demo-azure-${{ inputs.suffix }}
   cancel-in-progress: false
 
 env:
-  SUFFIX: ${{ inputs.suffix }}
-  REGION: ${{ inputs.region }}
-  MODEL: ${{ inputs.model }}
-  TPM_CAPACITY: ${{ inputs.tpm_capacity }}
-  IP_ALLOW: ${{ inputs.ip_allow }}
-  ALERT_EMAIL: ${{ inputs.alert_email }}
-  TTL_DAYS: ${{ inputs.ttl_days }}
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_VERSION: 1.13.4
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_suffix: ${{ inputs.suffix }}
+  TF_VAR_location: ${{ inputs.region }}
+  TF_VAR_model_name: ${{ inputs.model }}
+  TF_VAR_model_capacity: ${{ inputs.tpm_capacity }}
+  TF_VAR_model_version: ${{ vars.AZURE_MODEL_VERSION }}
+  TF_VAR_alert_email: ${{ inputs.alert_email }}
   RG: rg-aigw-demo-${{ inputs.suffix }}
 
 jobs:
   lifecycle:
     name: ${{ inputs.action }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
-    environment: foundry
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: infra/azure/terraform
     steps:
       - uses: actions/checkout@v7
 
@@ -88,20 +95,107 @@ jobs:
             echo "Refusing to delete: type the resource group name ($RG) in confirm." >&2
             exit 1
           fi
-          echo "About to delete $RG in subscription ${{ vars.AZURE_SUBSCRIPTION_ID }}"
+          echo "About to delete $RG in subscription $ARM_SUBSCRIPTION_ID"
 
-      - uses: azure/login@v2
+      - uses: hashicorp/setup-terraform@v3
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          terraform_version: ${{ env.TF_VERSION }}
 
-      - name: Install the AI Gateway CLI extension
-        if: inputs.action != 'down'
+      - name: Log in with the service principal
         run: |
           set -euo pipefail
-          curl -fsSL https://aka.ms/aigateway-cli-install | bash
-          az aig version
+          az login --service-principal \
+            --username "$ARM_CLIENT_ID" \
+            --password "$ARM_CLIENT_SECRET" \
+            --tenant "$ARM_TENANT_ID" \
+            --output none
+          az account set --subscription "$ARM_SUBSCRIPTION_ID"
+          az account show --query "{subscription:name, id:id}" -o table
 
-      - name: Run ${{ inputs.action }}
-        run: bash "infra/azure/${{ inputs.action }}.sh"
+      # A fixed date would churn the plan on every run; the expiry is resolved here, from
+      # ttl_days, so a forgotten key stops working on its own.
+      - name: Resolve key expiry
+        if: inputs.action == 'up'
+        run: |
+          echo "TF_VAR_key_expiration=$(date -u -d "+${{ inputs.ttl_days }} days" +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - name: Terraform init
+        run: |
+          set -euo pipefail
+          terraform init -input=false \
+            -backend-config="resource_group_name=${{ vars.AZURE_TFSTATE_RG }}" \
+            -backend-config="storage_account_name=${{ vars.AZURE_TFSTATE_SA }}" \
+            -backend-config="container_name=${{ vars.AZURE_TFSTATE_CONTAINER }}" \
+            -backend-config="key=demo-${{ inputs.suffix }}.tfstate" \
+            -backend-config="use_azuread_auth=true"
+
+      # ------------------------------------------------------------------ up ---
+      - name: Terraform plan
+        if: inputs.action == 'up'
+        run: terraform plan -input=false -out=tfplan
+
+      - name: Terraform apply
+        if: inputs.action == 'up'
+        run: terraform apply -input=false -auto-approve tfplan
+
+      - name: Read back what exists
+        if: inputs.action == 'up'
+        run: |
+          set -euo pipefail
+          {
+            echo "### Demo ready: $RG"
+            echo ""
+            echo "| value | |"
+            echo "|---|---|"
+            echo "| resource group | \`$(terraform output -raw resource_group)\` |"
+            echo "| gateway | \`$(terraform output -raw gateway_hostname)\` |"
+            echo "| alias URL | \`$(terraform output -raw alias_url)\` |"
+            echo "| model | \`$(terraform output -raw model)\` |"
+            echo "| keys expire | \`$(terraform output -raw key_expiration)\` |"
+            echo "| key names | \`$(terraform output -json api_keys)\` |"
+            echo ""
+            echo "Key values are never printed and never enter the state file. To read one:"
+            echo ""
+            echo '```'
+            echo "az rest --method post --url \"https://management.azure.com$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/aigw-${{ inputs.suffix }}/apiKeys/team-a/listSecrets?api-version=2026-11-01\" --query primaryKey -o tsv"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # -------------------------------------------------------------- status ---
+      - name: Status
+        if: inputs.action == 'status'
+        run: |
+          set -uo pipefail
+          echo "--- terraform outputs (empty if nothing was ever created) ---"
+          terraform output -json || true
+          echo "--- what Azure says ---"
+          az resource list -g "$RG" --query "[].{name:name, type:type}" -o table || true
+          echo "--- the policies in force ---"
+          az rest --method get \
+            --url "https://management.azure.com$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/aigw-${{ inputs.suffix }}/workspaces/default?api-version=2026-11-01" \
+            --query "properties.policies" -o json || true
+          echo "--- the keys and when they die ---"
+          az rest --method get \
+            --url "https://management.azure.com$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/aigw-${{ inputs.suffix }}/apiKeys?api-version=2026-11-01" \
+            --query "value[].{name:name, expires:properties.expirationDate, state:properties.state}" -o table || true
+
+      # ---------------------------------------------------------------- down ---
+      - name: Terraform destroy
+        if: inputs.action == 'down'
+        run: terraform destroy -input=false -auto-approve
+
+      - name: Wait until the resource group is gone
+        if: inputs.action == 'down'
+        run: |
+          set -uo pipefail
+          # Do not trust the job being accepted: wait for the group to stop existing.
+          for i in $(seq 1 40); do
+            if [ "$(az group exists -n "$RG")" = "false" ]; then
+              echo "Resource group gone."
+              exit 0
+            fi
+            echo "still there ($i/40)"
+            sleep 15
+          done
+          echo "Resource group still exists after ten minutes." >&2
+          exit 1
