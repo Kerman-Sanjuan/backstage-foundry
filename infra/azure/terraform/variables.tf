@@ -1,5 +1,5 @@
 variable "resource_group_name" {
-  description = "Resource group for the demo, created by this configuration so `destroy` can take it whole. Same naming as event-driven-acl: rg-<initials>-<chapter>-<topic>-<region>-<nn>."
+  description = "Existing resource group, created by hand like in event-driven-acl. This configuration does not create it and does not delete it: `destroy` empties it. Same naming: rg-<initials>-<chapter>-<topic>-<region>-<nn>."
   type        = string
   default     = "rg-ksm-acl-aigw-we-01"
 }

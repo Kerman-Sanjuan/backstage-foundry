@@ -48,28 +48,28 @@ written in **Terraform** and driven by one manually dispatched workflow:
 
 `gw-` and not `aigw-`: the suffix already says aigw, and `aigw-ksm-aigw-we-01` stutters.
 
-## What you do **not** create by hand
+## What you create by hand, and what Terraform owns
 
-- **The demo resource group.** Terraform creates `rg-ksm-acl-aigw-we-01` and `destroy` deletes
-  it. If it already exists the apply fails with `already exists`, and from then on the group is
-  not Terraform's to reason about.
-- **The Foundry account, the gateway, the keys.** All in the code.
-- **The app registration.** It exists for the EDA talk; you only added a second credential to it.
+Like `event-driven-acl`: **the resource group is yours.** You create it, Terraform reads it as
+data and never touches its lifecycle. `destroy` takes the resources out and leaves the group.
 
-The one resource group that is created once and lives on is `rg-ksm-acl-tfstate-we-01`, and
-`bootstrap.sh` does it.
+| Thing | Owner |
+|---|---|
+| the resource group `rg-ksm-acl-aigw-we-01` | you |
+| Foundry account, deployment, gateway, policies, alias, keys, budget | Terraform |
+| the state storage account (inside that same group) | `bootstrap.sh`, once |
+| the app registration | exists for the EDA talk; you add one credential |
 
 ## What the app needs
 
 | Scope | Role | Why |
 |---|---|---|
-| subscription | Contributor | the pipeline creates and deletes the demo group, so the group cannot be its own scope |
+| the resource group | **Owner** | it creates and deletes the resources **and one role assignment** (the gateway's identity over Foundry); Contributor cannot assign roles |
 | the state storage account | Storage Blob Data Contributor | read and write the state file |
 
-The subscriptions that have never used these services are also missing
-`Microsoft.ApiManagement` and `Microsoft.CognitiveServices` as registered providers; the
-Terraform registers both, so the first `apply` does not die on
-`The subscription is not registered to use namespace ...`.
+`Owner` on the group, not on the subscription: the pipeline never needs to see anything else,
+and there is no group for it to create. `Microsoft.ApiManagement` and `Microsoft.CognitiveServices`
+are registered once per subscription by `bootstrap.sh` (`az provider register`).
 
 ## One-time setup
 
@@ -119,14 +119,16 @@ token for the app. A run from another branch fails at login, which is what you w
 ### 2. State backend and permissions
 
 ```bash
-az login    # as a human with Owner, or Contributor + User Access Administrator
-./infra/azure/bootstrap.sh --app-id <APPLICATION_ID> --email you@example.com
+az login    # as a human who can create the group and assign roles in it
+./infra/azure/bootstrap.sh --resource-group rg-ksm-acl-aigw-we-01 \
+  --app-id <APPLICATION_ID> --email you@example.com
 ```
 
-It creates `rg-ksm-acl-tfstate-we-01` with the storage account `sttfksmaclaigwwe01` (versioning
-on, shared key access off, container `tfstate`), ensures the service principal exists, grants it
-**Storage Blob Data Contributor** on that account, asks once before granting **Contributor on the
-subscription**, adds the federated credential above, and prints what the app can do right now.
+It creates the state storage account **inside your group** (`sttf` + the group name without
+`rg-` or dashes, so `sttfksmaclaigwwe01`), with versioning on, shared key access off and the
+container `tfstate`; registers the two resource providers; ensures the service principal exists;
+grants it **Storage Blob Data Contributor** on that account and asks once before granting
+**Owner on the group**; adds the federated credential above; and prints what the app can do now.
 
 ### 3. GitHub: variables, no secret
 

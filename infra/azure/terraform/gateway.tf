@@ -16,9 +16,9 @@ resource "azapi_resource" "gateway" {
   # `gw-` and not `aigw-`: the suffix already says aigw, and aigw-ksm-aigw-we-01 stutters.
   # Same shape as every other name in the stack: <type>-<initials>-<topic>-<region>-<nn>.
   name      = "gw-${var.suffix}"
-  parent_id = azurerm_resource_group.demo.id
-  location  = azurerm_resource_group.demo.location
-  tags      = azurerm_resource_group.demo.tags
+  parent_id = data.azurerm_resource_group.demo.id
+  location  = data.azurerm_resource_group.demo.location
+  tags      = local.tags
 
   # SystemAssigned is what lets the gateway call Foundry with its own identity.
   identity {
@@ -38,8 +38,6 @@ resource "azapi_resource" "gateway" {
 
   # The frontend hostname only exists after the create, and it is read from the response.
   response_export_values = ["properties.frontend.defaultHostname"]
-
-  depends_on = [azurerm_resource_provider_registration.apimanagement]
 }
 
 # The workspace is created with the gateway and it is always called `default`.

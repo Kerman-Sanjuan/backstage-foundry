@@ -1,10 +1,12 @@
-# The whole demo lives in one resource group. `terraform destroy` is the teardown: no list
-# of resources to remember, no charge left behind.
+# The resource group already exists, like in event-driven-acl. Terraform does not create it and
+# does not delete it: `destroy` takes the resources out and leaves the group behind.
+data "azurerm_resource_group" "demo" {
+  name = var.resource_group_name
+}
 
-resource "azurerm_resource_group" "demo" {
-  name     = var.resource_group_name
-  location = var.location
-
+# Tags used to hang off the group. Now the group is not Terraform's, so every resource carries
+# its own.
+locals {
   tags = {
     project     = "aigw-azure-talk"
     environment = "demo"
@@ -18,8 +20,8 @@ resource "azurerm_resource_group" "demo" {
 # not enough to skip the gateway. The gateway reaches the model with its own identity.
 resource "azurerm_cognitive_account" "foundry" {
   name                          = "aifnd-${var.suffix}"
-  location                      = azurerm_resource_group.demo.location
-  resource_group_name           = azurerm_resource_group.demo.name
+  location                      = data.azurerm_resource_group.demo.location
+  resource_group_name           = data.azurerm_resource_group.demo.name
   kind                          = "AIServices"
   sku_name                      = "S0"
   custom_subdomain_name         = "aifnd-${var.suffix}"
@@ -30,9 +32,7 @@ resource "azurerm_cognitive_account" "foundry" {
     type = "SystemAssigned"
   }
 
-  tags = azurerm_resource_group.demo.tags
-
-  depends_on = [azurerm_resource_provider_registration.cognitiveservices]
+  tags = local.tags
 }
 
 # One small deployment: the lowest capacity Foundry allows. It caps the damage per minute
@@ -64,7 +64,7 @@ resource "azurerm_role_assignment" "gateway_calls_foundry" {
 # A budget warns. It does not stop anything: on pay-as-you-go the hard stop is `destroy`.
 resource "azurerm_consumption_budget_resource_group" "demo" {
   name              = "budget-aigw-demo-${var.suffix}"
-  resource_group_id = azurerm_resource_group.demo.id
+  resource_group_id = data.azurerm_resource_group.demo.id
   amount            = var.budget_amount
 
   time_period {

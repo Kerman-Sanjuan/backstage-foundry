@@ -2,44 +2,48 @@
 # One-time setup for the demo pipeline. Run it once per repository, signed in as a human
 # (Owner, or Contributor + User Access Administrator, and allowed to edit app registrations).
 #
-#   ./infra/azure/bootstrap.sh --app-id <APPLICATION_ID> --email you@example.com
+#   ./infra/azure/bootstrap.sh --resource-group rg-ksm-acl-aigw-we-01 \
+#       --app-id <APPLICATION_ID> --email you@example.com
 #
-# It does the four things Terraform and GitHub cannot do for themselves:
-#   1. the state backend (a storage account outside the resource group that gets destroyed)
+# The resource group is yours: you create it, Terraform does not touch its lifecycle. This
+# script does the four things neither Terraform nor GitHub can do for themselves:
+#   1. the state storage account, inside your group
 #   2. the service principal of the app registration, if it does not exist yet
 #   3. the permissions the pipeline needs
 #   4. a federated credential for THIS repository, so no client secret is ever stored
 #
 # It never touches the other federated credentials of the app: event-driven-acl keeps
-# working. Names follow that stack: rg-ksm-acl-tfstate-we-01, sttfksmaclaigwwe01.
+# working. Names follow that stack: sttfksmaclaigwwe01 for rg-ksm-acl-aigw-we-01.
 set -euo pipefail
 
 APP_ID=""
 EMAIL=""
+RG=""
 REPO="Kerman-Sanjuan/backstage-foundry"
 BRANCH="main"
-LOCATION="westeurope"
-
-# Fixed by convention, not by argument: one stack, one state.
-STATE_RG="rg-ksm-acl-tfstate-we-01"
-STATE_SA="sttfksmaclaigwwe01"
 CONTAINER="tfstate"
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --app-id)   APP_ID="$2"; shift 2 ;;
-    --email)    EMAIL="$2"; shift 2 ;;
-    --repo)     REPO="$2"; shift 2 ;;
-    --branch)   BRANCH="$2"; shift 2 ;;
-    --location) LOCATION="$2"; shift 2 ;;
+    --app-id)        APP_ID="$2"; shift 2 ;;
+    --email)         EMAIL="$2"; shift 2 ;;
+    --resource-group) RG="$2"; shift 2 ;;
+    --repo)          REPO="$2"; shift 2 ;;
+    --branch)        BRANCH="$2"; shift 2 ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 
-if [ -z "$APP_ID" ] || [ -z "$EMAIL" ]; then
-  echo "Usage: $0 --app-id <APPLICATION_ID> --email <address> [--repo owner/repo] [--branch main]" >&2
+if [ -z "$APP_ID" ] || [ -z "$EMAIL" ] || [ -z "$RG" ]; then
+  echo "Usage: $0 --resource-group <rg> --app-id <APPLICATION_ID> --email <address> [--repo owner/repo] [--branch main]" >&2
   exit 2
 fi
+
+# Storage account name from the group name, same rule that produced sttfksmacledawe01
+# from rg-ksm-acl-eda-we-01: sttf + the name without rg- and without dashes (24 chars max).
+STATE_SA="sttf$(echo "$RG" | sed 's/^rg-//; s/-//g')"
+LOCATION="$(az group show -n "$RG" --query location -o tsv)"
+RG_ID="$(az group show -n "$RG" --query id -o tsv)"
 
 SUB_ID="$(az account show --query id -o tsv)"
 TENANT_ID="$(az account show --query tenantId -o tsv)"
@@ -48,11 +52,11 @@ echo "Tenant:       $TENANT_ID"
 echo "App:          $APP_ID"
 
 echo
-echo "== 1/4  State resource group and storage account"
-az group create -n "$STATE_RG" -l "$LOCATION" \
-  --tags project=backstage-foundry-talk managed_by=bootstrap -o none
+echo "== 1/4  State storage account inside $RG"
+echo "Location taken from the group: $LOCATION"
+echo "Storage account: $STATE_SA"
 az storage account create \
-  -n "$STATE_SA" -g "$STATE_RG" -l "$LOCATION" \
+  -n "$STATE_SA" -g "$RG" -l "$LOCATION" \
   --sku Standard_LRS --kind StorageV2 \
   --min-tls-version TLS1_2 \
   --allow-blob-public-access false \
@@ -62,10 +66,10 @@ az storage container create -n "$CONTAINER" --account-name "$STATE_SA" --auth-mo
 
 # Versioning on: a corrupted state file is recoverable, and it costs nothing at this size.
 az storage account blob-service-properties update \
-  --account-name "$STATE_SA" -g "$STATE_RG" \
+  --account-name "$STATE_SA" -g "$RG" \
   --enable-versioning true --enable-delete-retention true --delete-retention-days 7 -o none
 
-SA_ID="$(az storage account show -n "$STATE_SA" -g "$STATE_RG" --query id -o tsv)"
+SA_ID="$(az storage account show -n "$STATE_SA" -g "$RG" --query id -o tsv)"
 
 echo
 echo "== 2/4  Service principal"
@@ -78,22 +82,35 @@ echo "Object id: $SP_OBJECT_ID"
 
 echo
 echo "== 3/4  Permissions"
+# The providers have to be registered once per subscription. Idempotent and free.
+for ns in Microsoft.ApiManagement Microsoft.CognitiveServices; do
+  state="$(az provider show -n "$ns" --query registrationState -o tsv 2>/dev/null || echo Unknown)"
+  if [ "$state" != "Registered" ]; then
+    echo "Registering $ns (was $state)"
+    az provider register -n "$ns" --wait -o none
+  else
+    echo "$ns already registered"
+  fi
+done
+
 az role assignment create \
   --assignee-object-id "$SP_OBJECT_ID" --assignee-principal-type ServicePrincipal \
   --role "Storage Blob Data Contributor" --scope "$SA_ID" -o none 2>/dev/null \
   && echo "Storage Blob Data Contributor on $STATE_SA" \
   || echo "Storage Blob Data Contributor already there"
 
-echo "Contributor is needed on the whole subscription: the pipeline creates and deletes the"
-echo "resource group, so an assignment scoped to that group would die with it."
-read -r -p "Grant Contributor on subscription $SUB_ID? [y/N] " answer
+echo
+echo "Owner on the resource group, not Contributor: the Terraform creates one role"
+echo "assignment (the gateway's identity over the Foundry account), and Contributor cannot"
+echo "assign roles. Scoped to $RG, nothing outside it."
+read -r -p "Grant Owner on $RG to the app? [y/N] " answer
 if [ "${answer:-n}" = "y" ]; then
   az role assignment create \
     --assignee-object-id "$SP_OBJECT_ID" --assignee-principal-type ServicePrincipal \
-    --role Contributor --scope "/subscriptions/$SUB_ID" -o none 2>/dev/null \
-    && echo "Contributor granted" || echo "Contributor already there"
+    --role Owner --scope "$RG_ID" -o none 2>/dev/null \
+    && echo "Owner granted on $RG" || echo "Owner already there"
 else
-  echo "Skipped. The pipeline will fail at the first create until this exists."
+  echo "Skipped. The first apply will fail at the role assignment until this exists."
 fi
 
 echo
@@ -136,14 +153,15 @@ cat <<CONFIG
 
 ---------------------------------------------------------------
 No secret to copy. Paste these into GitHub > Settings > Secrets and
-variables > Actions > Variables. All six are identifiers, not secrets:
+variables > Actions > Variables. All of them are identifiers, not secrets:
 
   AZURE_CLIENT_ID         $APP_ID
   AZURE_TENANT_ID         $TENANT_ID
   AZURE_SUBSCRIPTION_ID   $SUB_ID
-  AZURE_TFSTATE_RG        $STATE_RG
   AZURE_TFSTATE_SA        $STATE_SA
   AZURE_TFSTATE_CONTAINER $CONTAINER
+
+The resource group is an input of the workflow, not a variable: $RG
 
 Optional: AZURE_MODEL_VERSION. Leave it empty and the pipeline reads the
 version from the region on every run.

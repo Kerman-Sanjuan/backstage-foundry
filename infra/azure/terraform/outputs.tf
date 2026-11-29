@@ -1,6 +1,6 @@
 output "resource_group" {
-  description = "Everything the demo created lives here. Deleting it deletes the demo."
-  value       = azurerm_resource_group.demo.name
+  description = "The resource group you created. `destroy` empties it but does not delete it."
+  value       = data.azurerm_resource_group.demo.name
 }
 
 output "gateway_hostname" {
