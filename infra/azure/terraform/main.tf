@@ -42,6 +42,38 @@ resource "azurerm_cognitive_account" "foundry" {
   tags = local.tags
 }
 
+# Azure refuses to delete an account that still holds projects, and the projects are not
+# Terraform's: the portal's form creates them at demo time. This resource exists only to run
+# before the account disappears. It depends on the account, so destroy tears it down first
+# and its provisioner empties the account while it can.
+resource "terraform_data" "empty_account" {
+  depends_on = [azurerm_cognitive_account.foundry]
+
+  triggers_replace = {
+    account_id = azurerm_cognitive_account.foundry.id
+  }
+
+  provisioner "local-exec" {
+    when    = destroy
+    command = <<-EOT
+      set -u
+      base="${self.triggers_replace.account_id}/projects"
+      list=$(az rest --method get --url "$base?api-version=2025-04-01-preview" --query "value[].name" -o tsv)
+      for id in $list; do
+        name=$(basename "$id")
+        echo "deleting project $name"
+        az rest --method delete --url "$base/$name?api-version=2025-04-01-preview" -o none
+        for _ in $(seq 1 30); do
+          if ! az rest --method get --url "$base/$name?api-version=2025-04-01-preview" -o none 2>/dev/null; then
+            break
+          fi
+          sleep 5
+        done
+      done
+    EOT
+  }
+}
+
 # One small deployment: the lowest capacity Foundry allows. It caps the damage per minute
 # on its own, before any gateway policy runs.
 resource "azurerm_cognitive_deployment" "chat" {
