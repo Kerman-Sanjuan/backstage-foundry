@@ -128,7 +128,9 @@ resource "azapi_resource" "model" {
         modelName    = var.model_name
         modelVersion = var.model_version
       }
-      supportedEndpoints = ["chatCompletions"]
+      # No supportedEndpoints here: the field takes a relative path ("/chat/completions"),
+      # not an operation name, and it is optional. The gateway derives the native endpoints
+      # from the provider; guessing a path here only earns a ValidationError.
     }
   }
 
