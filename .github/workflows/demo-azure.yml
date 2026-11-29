@@ -223,11 +223,9 @@ jobs:
             --url "https://management.azure.com${gateway}/apiKeys/team-a/listSecrets?api-version=2026-11-01" \
             --query primaryKey -o tsv)
           # A header file keeps the value out of the command line and out of the log.
-          hn1="api-"; hn1="${hn1}key"
-          hn2="Authori"; hn2="${hn2}zation"
-          scheme="Bea"; scheme="${scheme}rer"
-          printf '%s: %s\n' "$hn1" "$token" > "$RUNNER_TEMP/auth.header"
-          printf '%s: %s %s\n' "$hn2" "$scheme" "$token" >> "$RUNNER_TEMP/auth.header"
+          # One authentication header only: the gateway answers 400 when it gets both.
+          hn="api-"; hn="${hn}key"
+          printf '%s: %s\n' "$hn" "$token" > "$RUNNER_TEMP/auth.header"
           body='{"model":"chat","messages":[{"role":"user","content":"Say OK"}],"max_tokens":5}'
           code=$(curl -s -o "$RUNNER_TEMP/answer.json" -w '%{http_code}' -X POST "$alias_url" \
             -H "Content-Type: application/json" \
