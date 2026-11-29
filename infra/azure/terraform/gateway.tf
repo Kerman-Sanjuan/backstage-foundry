@@ -178,6 +178,10 @@ resource "azapi_resource" "alias" {
 
   schema_validation_enabled = false
 
+  # The URL the application calls is published by the service, not built by hand: the host
+  # carries a generated suffix and the path comes from the model's endpoint mapping.
+  response_export_values = ["properties.gatewayEndpoints", "properties.supportedEndpoints"]
+
   depends_on = [azapi_resource.model]
 }
 

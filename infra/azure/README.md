@@ -179,10 +179,12 @@ az rest --method post --url "https://management.azure.com/subscriptions/<sub>/re
 What the application calls is the alias, not the model:
 
 ```
-https://gw-ksm-aigw-we-01.westeurope.aigateway.azure-api.net/default/models/openai/v1/chat/completions
+https://gw-ksm-aig-<generated>.westeurope-01.ai.gateway.azure.com/default/models/openai/v1/chat/completions
 ```
 
-Read it from `terraform output alias_url` instead of assembling it by hand.
+The host carries a suffix Azure generates, so read it from `terraform output alias_url`
+instead of assembling it by hand. It comes from the alias's `gatewayEndpoints`, which is
+the only place that knows both the host and the mapped path.
 
 ## Running it locally, without GitHub
 
