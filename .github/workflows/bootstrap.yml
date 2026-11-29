@@ -1,0 +1,116 @@
+name: bootstrap
+
+# Runs infra/azure/bootstrap.sh with the identity the pipeline already has. There is no
+# secret here either: the runner logs in with the same federated credential as the demo,
+# from main, and the script reads the app's own object id out of the token instead of
+# asking Microsoft Graph.
+#
+# What this can do: create the state storage account inside the resource group, grant the
+# app the data-plane role over it, create the container, register the providers.
+#
+# What it cannot do, and must be done once by a human in the portal:
+#   - Owner on the resource group (an identity cannot grant roles to itself at the scope
+#     it is trying to widen)
+#   - the federated credential (needs directory rights to edit the app registration)
+#
+# Dispatch it from main: the federated credential's subject is refs/heads/main, so a run
+# from any other branch dies at the login with AADSTS700213.
+
+on:
+  workflow_dispatch:
+    inputs:
+      resource_group:
+        description: "Resource group that owns the state. Same convention as the EDA talk"
+        type: string
+        default: rg-ksm-acl-aigw-we-01
+      region:
+        description: "Only used if the resource group has to be created"
+        type: string
+        default: westeurope
+      alert_email:
+        description: "Recorded for the budget alert; also used by the demo workflow"
+        type: string
+        default: kerman.sanjuan@plainconcepts.com
+
+# Two bootstraps at once would race on the storage account name.
+concurrency:
+  group: bootstrap-${{ inputs.resource_group }}
+  cancel-in-progress: false
+
+env:
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  ARM_USE_OIDC: "true"
+  RG: ${{ inputs.resource_group }}
+
+jobs:
+  bootstrap:
+    name: bootstrap ${{ inputs.resource_group }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Log in with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Printed before anything is created: if the token is not the app we think it is, the
+      # run would be granting roles to a stranger, and the log is the only place to see it.
+      - name: Who is running this
+        run: |
+          set -euo pipefail
+          az account show --query "{subscription:name, id:id, tenant:tenantId}" -o yaml
+          echo "client id: $ARM_CLIENT_ID"
+
+      - name: Run the bootstrap
+        run: |
+          set -euo pipefail
+          chmod +x infra/azure/bootstrap.sh
+          ./infra/azure/bootstrap.sh \
+            --oidc --yes \
+            --resource-group "$RG" \
+            --app-id "$ARM_CLIENT_ID" \
+            --email "${{ inputs.alert_email }}"
+
+      # A green script is not a working backend. Write and read back a blob with the same
+      # login Terraform will use.
+      - name: Prove the state backend is usable
+        run: |
+          set -euo pipefail
+          SA="sttf$(echo "$RG" | sed 's/^rg-//; s/-//g')"
+          KEY="probe/$(date -u +%Y%m%dT%H%M%SZ).txt"
+          echo "bootstrap probe" > probe.txt
+          az storage blob upload --account-name "$SA" --container-name tfstate \
+            --name "$KEY" --file probe.txt --auth-mode login --overwrite -o none
+          GOT="$(az storage blob download --account-name "$SA" --container-name tfstate \
+            --name "$KEY" --auth-mode login --no-progress -o tsv 2>/dev/null | tr -d '\r')"
+          echo "read back: $GOT"
+          az storage blob delete --account-name "$SA" --container-name tfstate \
+            --name "$KEY" --auth-mode login -o none
+          [ "$GOT" = "bootstrap probe" ] || { echo "The container does not round-trip." >&2; exit 1; }
+
+      - name: Summary
+        run: |
+          set -euo pipefail
+          SA="sttf$(echo "$RG" | sed 's/^rg-//; s/-//g')"
+          {
+            echo "## bootstrap: $RG"
+            echo
+            echo "| item | value |"
+            echo "|---|---|"
+            echo "| state storage | $SA |"
+            echo "| container | tfstate |"
+            for ns in Microsoft.ApiManagement Microsoft.CognitiveServices; do
+              echo "| $ns | $(az provider show -n "$ns" --query registrationState -o tsv) |"
+            done
+            echo
+            echo "Next: run **demo azure** with action **up**."
+          } >> "$GITHUB_STEP_SUMMARY"
