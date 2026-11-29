@@ -98,8 +98,22 @@ fi
 
 echo
 echo "== 4/4  Federated credential for $REPO (branch $BRANCH)"
+# GitHub emits the subject with immutable numeric IDs, verified against a real token:
+#   repo:Kerman-Sanjuan@57189534/backstage-foundry@1461193113:ref:refs/heads/main
+# The classic repo:owner/repo form does NOT match any more, and the login fails with it.
+command -v jq >/dev/null || { echo "jq is required to read the GitHub IDs" >&2; exit 1; }
+OWNER="${REPO%%/*}"
+NAME="${REPO##*/}"
+OWNER_ID="$(curl -fsSL "https://api.github.com/users/${OWNER}" | jq -r .id)"
+REPO_ID="$(curl -fsSL "https://api.github.com/repos/${REPO}" | jq -r .id)"
+if [ -z "$OWNER_ID" ] || [ "$OWNER_ID" = "null" ] || [ -z "$REPO_ID" ] || [ "$REPO_ID" = "null" ]; then
+  echo "Could not read the numeric IDs of $REPO from the GitHub API." >&2
+  exit 1
+fi
+
+SUBJECT="repo:${OWNER}@${OWNER_ID}/${NAME}@${REPO_ID}:ref:refs/heads/${BRANCH}"
+echo "subject: $SUBJECT"
 # One subject per repository and branch. The app's other credentials are not touched.
-SUBJECT="repo:${REPO}:ref:refs/heads/${BRANCH}"
 if [ -n "$(az ad app federated-credential list --id "$APP_ID" --query "[?subject=='$SUBJECT'].name" -o tsv)" ]; then
   echo "Already federated: $SUBJECT"
 else

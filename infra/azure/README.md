@@ -60,19 +60,32 @@ Federated credentials > Add credential**, scenario *GitHub Actions deploying Azu
 
 | Field | Value |
 |---|---|
+| Issuer | `https://token.actions.githubusercontent.com` (leave it) |
 | Organization | `Kerman-Sanjuan` |
+| Organization ID | `57189534` |
 | Repository | `backstage-foundry` |
+| Repository ID | `1461193113` |
 | Entity type | Branch |
 | Branch name | `main` |
 | Credential name | `github-backstage-foundry-main` |
 
-Or the same thing with the CLI, which is what `bootstrap.sh` runs:
+The subject ends up as:
+
+```
+repo:Kerman-Sanjuan@57189534/backstage-foundry@1461193113:ref:refs/heads/main
+```
+
+**That ID-qualified form is the one GitHub actually sends**, checked against a real token in
+this repository, not copied from a doc page: `sub` comes out as
+`repo:<owner>@<owner id>/<repo>@<repo id>:ref:refs/heads/<branch>`. The classic
+`repo:owner/repo:ref:…` form no longer matches and the login fails with it. Same thing by CLI,
+which is what `bootstrap.sh` does (it reads both IDs from the GitHub API):
 
 ```bash
 az ad app federated-credential create --id <APPLICATION_ID> --parameters '{
   "name": "github-backstage-foundry-main",
   "issuer": "https://token.actions.githubusercontent.com",
-  "subject": "repo:Kerman-Sanjuan/backstage-foundry:ref:refs/heads/main",
+  "subject": "repo:Kerman-Sanjuan@57189534/backstage-foundry@1461193113:ref:refs/heads/main",
   "audiences": ["api://AzureADTokenExchange"]
 }'
 ```
