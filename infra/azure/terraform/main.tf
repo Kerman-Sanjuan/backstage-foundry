@@ -67,6 +67,10 @@ resource "azurerm_role_assignment" "gateway_calls_foundry" {
 
 # A budget warns. It does not stop anything: on pay-as-you-go the hard stop is `destroy`.
 resource "azurerm_consumption_budget_resource_group" "demo" {
+  # No address, no budget. A destroy validates the whole configuration, so a required email
+  # would make teardown depend on a value only `up` needs.
+  count = var.alert_email == "" ? 0 : 1
+
   name              = "budget-aigw-demo-${var.suffix}"
   resource_group_id = data.azurerm_resource_group.demo.id
   amount            = var.budget_amount
