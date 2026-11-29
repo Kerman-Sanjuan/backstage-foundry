@@ -48,9 +48,9 @@ output "workspace_id" {
 output "limits" {
   description = "The contract in numbers, as the deck prints it."
   value = {
-    tokens_per_minute_per_caller = var.token_limit_per_caller
-    cost_per_caller_usd_month    = var.cost_limit_per_caller_usd
-    requests_per_month_shared    = var.shared_request_ceiling
-    cost_shared_usd_month        = var.shared_cost_ceiling_usd
+    tokens_per_minute_per_caller   = var.token_limit_per_caller
+    cost_per_caller_usd_month      = var.cost_limit_per_caller_usd
+    requests_per_minute_per_caller = var.requests_per_minute_per_caller
+    cost_shared_usd_month          = var.shared_cost_ceiling_usd
   }
 }
