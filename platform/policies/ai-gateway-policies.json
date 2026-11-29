@@ -1,0 +1,12 @@
+[
+  {
+    "type": "tokenLimit", "scope": "workspace",
+    "count": 20000, "period": "minute",
+    "counterKey": ["identity"]
+  },
+  {
+    "type": "costLimit", "id": "team-monthly-spend",
+    "scope": "workspace", "amount": 25,
+    "period": "month", "counterKey": ["identity"]
+  }
+]

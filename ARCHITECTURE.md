@@ -57,10 +57,10 @@ platform/
   README.md         what the platform team owns
   backstage/template/
     template.yaml   the five-field form
-    actions/        foundry-project.ts, ~80 lines, because no plugin exists
+    actions/        foundry-project.ts (121 lines) and aigateway-key.ts (123): no plugin exists
     skeleton/       what a team receives; fetched by the template
   terraform/        resource, project, deployment. Shape of the boundary, not a module
-  policies/         llm-token-limit.xml
+  policies/         ai-gateway-policies.json, the JSON policies of the AI Gateway
 demo/
   ai-actas-bot/
     agent/          prompt, schema, transport
