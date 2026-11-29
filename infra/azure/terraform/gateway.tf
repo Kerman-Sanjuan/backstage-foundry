@@ -136,11 +136,10 @@ resource "azapi_resource" "model" {
         modelName    = var.model_name
         modelVersion = var.model_version
       }
-      # The canonical identifiers are v1/chat/completions, v1/responses, v1/messages and
-      # v1/embeddings. This one is the client-facing path; the mapping below says which
-      # backend path serves it. Without a mapping the gateway has a URL but no route, and
-      # answers 404 Resource not found.
-      supportedEndpoints = ["/v1/chat/completions"]
+      # Either `endpoints` or `supportedEndpoints`, not both: the service only allows the
+      # pair when supportedEndpoints repeats endpoints[].path. The canonical identifiers are
+      # v1/chat/completions, v1/responses, v1/messages and v1/embeddings; without a mapping
+      # the gateway has a URL but no route and answers 404 Resource not found.
       endpoints = [
         {
           api  = "v1/chat/completions"
