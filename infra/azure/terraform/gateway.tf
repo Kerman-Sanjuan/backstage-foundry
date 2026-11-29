@@ -136,10 +136,17 @@ resource "azapi_resource" "model" {
         modelName    = var.model_name
         modelVersion = var.model_version
       }
-      # The contract marks this optional; the service does not: without it the PUT fails
-      # with "supportedEndpoints is required". The value is a wire path, not an operation
-      # name — ["chatCompletions"] was rejected with a ValidationError.
-      supportedEndpoints = ["/chat/completions"]
+      # The canonical identifiers are v1/chat/completions, v1/responses, v1/messages and
+      # v1/embeddings. This one is the client-facing path; the mapping below says which
+      # backend path serves it. Without a mapping the gateway has a URL but no route, and
+      # answers 404 Resource not found.
+      supportedEndpoints = ["/v1/chat/completions"]
+      endpoints = [
+        {
+          api  = "v1/chat/completions"
+          path = "/openai/v1/chat/completions"
+        },
+      ]
     }
   }
 
