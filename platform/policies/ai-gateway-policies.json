@@ -1,12 +1,12 @@
 [
-  {
-    "type": "tokenLimit", "scope": "workspace",
-    "count": 20000, "period": "minute",
-    "counterKey": ["identity"]
-  },
-  {
-    "type": "costLimit", "id": "team-monthly-spend",
+  { "type": "tokenLimit", "scope": "workspace",
+    "count": 20000, "period": "minute", "counterKey": ["identity"] },
+  { "type": "requestRateLimit", "scope": "workspace",
+    "count": 120, "period": "minute", "counterKey": ["identity"] },
+  { "type": "costLimit", "id": "team-monthly-spend",
     "scope": "workspace", "amount": 25,
-    "period": "month", "counterKey": ["identity"]
-  }
+    "period": "month", "counterKey": ["identity"] },
+  { "type": "costLimit", "id": "gateway-monthly-spend",
+    "scope": "workspace", "amount": 5,
+    "period": "month", "counterKey": [] }
 ]
