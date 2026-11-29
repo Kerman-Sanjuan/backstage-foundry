@@ -1,11 +1,17 @@
-variable "suffix" {
-  description = "Suffix for every resource name. One suffix, one resource group, one state file."
+variable "resource_group_name" {
+  description = "Resource group for the demo, created by this configuration so `destroy` can take it whole. Same naming as event-driven-acl: rg-<initials>-<chapter>-<topic>-<region>-<nn>."
   type        = string
-  default     = "k3rman"
+  default     = "rg-ksm-acl-aigw-we-01"
+}
+
+variable "suffix" {
+  description = "Suffix for every resource inside the group. Same shape as ksm-eda-we-01 in event-driven-acl: <initials>-<topic>-<region>-<nn>."
+  type        = string
+  default     = "ksm-aigw-we-01"
 
   validation {
-    condition     = can(regex("^[a-z][a-z0-9]{2,12}$", var.suffix))
-    error_message = "Lowercase letters and digits, 3-13 characters, starting with a letter."
+    condition     = can(regex("^[a-z][a-z0-9-]{2,34}[a-z0-9]$", var.suffix))
+    error_message = "Lowercase letters, digits and hyphens, 4-36 characters, starting with a letter and not ending in a hyphen."
   }
 }
 
@@ -29,7 +35,7 @@ variable "model_name" {
 variable "model_version" {
   description = <<-EOT
     Model version available in var.location. It cannot be hardcoded: versions are per
-    region and per month. Read it with:
+    region and per month. The pipeline resolves it when the repository variable is empty.
       az cognitiveservices model list -l westeurope \
         --query "[?model.name=='gpt-4o-mini'].model.version" -o tsv
   EOT
@@ -48,7 +54,7 @@ variable "model_capacity" {
 }
 
 variable "key_expiration" {
-  description = "Expiry for every team key. A forgotten key stops working on its own. Fixed, not computed, so the plan does not churn on every run."
+  description = "Expiry for every team key. A forgotten key stops working on its own. The pipeline resolves it from ttl_days."
   type        = string
   default     = "2026-12-10T23:00:00Z"
 }

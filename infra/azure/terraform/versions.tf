@@ -25,8 +25,9 @@ terraform {
 
 provider "azurerm" {
   features {}
-  # The pipeline exports ARM_CLIENT_ID / ARM_CLIENT_SECRET / ARM_TENANT_ID /
-  # ARM_SUBSCRIPTION_ID. Nothing here reads a value from a file.
+  # The pipeline sets ARM_CLIENT_ID / ARM_TENANT_ID / ARM_SUBSCRIPTION_ID and
+  # ARM_USE_OIDC=true, plus the runner's own token; there is no client secret. Locally,
+  # an `az login` session is enough.
 }
 
 provider "azapi" {}

@@ -12,8 +12,10 @@ locals {
 }
 
 resource "azapi_resource" "gateway" {
-  type      = "Microsoft.ApiManagement/aigateways@2026-11-01"
-  name      = "aigw-${var.suffix}"
+  type = "Microsoft.ApiManagement/aigateways@2026-11-01"
+  # `gw-` and not `aigw-`: the suffix already says aigw, and aigw-ksm-aigw-we-01 stutters.
+  # Same shape as every other name in the stack: <type>-<initials>-<topic>-<region>-<nn>.
+  name      = "gw-${var.suffix}"
   parent_id = azurerm_resource_group.demo.id
   location  = azurerm_resource_group.demo.location
   tags      = azurerm_resource_group.demo.tags

@@ -1,5 +1,7 @@
 # Copy to terraform.tfvars for a local run. The pipeline passes these as TF_VAR_*.
-suffix      = "k3rman"
+# Same name convention as event-driven-acl: rg-ksm-acl-<topic>-we-01.
+resource_group_name = "rg-ksm-acl-aigw-we-01"
+suffix      = "ksm-aigw-we-01"
 location    = "westeurope"
 alert_email = "you@example.com"
 

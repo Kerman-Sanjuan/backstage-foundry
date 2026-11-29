@@ -2,13 +2,14 @@
 # of resources to remember, no charge left behind.
 
 resource "azurerm_resource_group" "demo" {
-  name     = "rg-aigw-demo-${var.suffix}"
+  name     = var.resource_group_name
   location = var.location
 
   tags = {
-    purpose    = "azure-cloud-lab-talk"
-    expires    = var.key_expiration
-    managed-by = "terraform"
+    project     = "aigw-azure-talk"
+    environment = "demo"
+    expires     = var.key_expiration
+    managed_by  = "terraform"
   }
 }
 

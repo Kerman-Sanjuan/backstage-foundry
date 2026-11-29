@@ -9,9 +9,9 @@ name: demo azure
 # removes is exactly that: forgetting to tear it down. The keys also carry an expiry, so
 # even a forgotten teardown stops working on its own.
 #
-# Auth: service principal with a client secret, stored as the repository secret
-# AZURE_CLIENT_SECRET. It is read as ARM_CLIENT_SECRET, which is what both Terraform and
-# `az login --service-principal` expect, so the value never appears on a command line.
+# Auth: the same app registration the EDA talk uses, with a second federated credential for
+# this repository. No client secret is stored anywhere: `id-token: write` lets the runner
+# exchange a short-lived GitHub token for an Azure one.
 
 on:
   workflow_dispatch:
@@ -25,10 +25,14 @@ on:
         description: "For down: type the resource group name exactly. Ignored for up and status"
         type: string
         default: ""
+      resource_group:
+        description: "Resource group. Same convention as the EDA talk"
+        type: string
+        default: rg-ksm-acl-aigw-we-01
       suffix:
         description: "Suffix for every resource name. Keep it the same between up and down"
         type: string
-        default: k3rman
+        default: ksm-aigw-we-01
       region:
         description: "Azure region. The gateway is not in Spain Central; westeurope or francecentral"
         type: string
@@ -52,6 +56,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write # OIDC: the runner asks Azure for a token, no long-lived secret
 
 # Two dispatches in parallel would fight over the same state file and the same names.
 concurrency:
@@ -62,16 +67,20 @@ env:
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
   TF_VERSION: 1.13.4
+  # Terraform and the az CLI both read these. ARM_USE_OIDC is what tells Terraform not to
+  # look for a client secret.
   ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-  ARM_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
   ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
   ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  ARM_USE_OIDC: "true"
+  TF_VAR_resource_group_name: ${{ inputs.resource_group }}
   TF_VAR_suffix: ${{ inputs.suffix }}
   TF_VAR_location: ${{ inputs.region }}
   TF_VAR_model_name: ${{ inputs.model }}
   TF_VAR_model_capacity: ${{ inputs.tpm_capacity }}
   TF_VAR_alert_email: ${{ inputs.alert_email }}
-  RG: rg-aigw-demo-${{ inputs.suffix }}
+  RG: ${{ inputs.resource_group }}
+  GW: gw-${{ inputs.suffix }}
 
 jobs:
   lifecycle:
@@ -100,16 +109,12 @@ jobs:
         with:
           terraform_version: ${{ env.TF_VERSION }}
 
-      - name: Log in with the service principal
-        run: |
-          set -euo pipefail
-          az login --service-principal \
-            --username "$ARM_CLIENT_ID" \
-            --password "$ARM_CLIENT_SECRET" \
-            --tenant "$ARM_TENANT_ID" \
-            --output none
-          az account set --subscription "$ARM_SUBSCRIPTION_ID"
-          az account show --query "{subscription:name, id:id}" -o table
+      - name: Log in with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       # Model versions are per region and they change. The variable wins if it is set;
       # otherwise the version is read from the region instead of being hardcoded here.
@@ -142,7 +147,7 @@ jobs:
             -backend-config="resource_group_name=${{ vars.AZURE_TFSTATE_RG }}" \
             -backend-config="storage_account_name=${{ vars.AZURE_TFSTATE_SA }}" \
             -backend-config="container_name=${{ vars.AZURE_TFSTATE_CONTAINER }}" \
-            -backend-config="key=demo-${{ inputs.suffix }}.tfstate" \
+            -backend-config="key=foundry-backstage.tfstate" \
             -backend-config="use_azuread_auth=true"
 
       # ------------------------------------------------------------------ up ---
@@ -173,7 +178,7 @@ jobs:
             echo "Key values are never printed and never enter the state file. To read one:"
             echo ""
             echo '```'
-            echo "az rest --method post --url \"https://management.azure.com$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/aigw-${{ inputs.suffix }}/apiKeys/team-a/listSecrets?api-version=2026-11-01\" --query primaryKey -o tsv"
+            echo "az rest --method post --url \"https://management.azure.com/subscriptions/$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/$GW/apiKeys/team-a/listSecrets?api-version=2026-11-01\" --query primaryKey -o tsv"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -188,11 +193,11 @@ jobs:
           az resource list -g "$RG" --query "[].{name:name, type:type}" -o table || true
           echo "--- the policies in force ---"
           az rest --method get \
-            --url "https://management.azure.com$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/aigw-${{ inputs.suffix }}/workspaces/default?api-version=2026-11-01" \
+            --url "https://management.azure.com/subscriptions/$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/$GW/workspaces/default?api-version=2026-11-01" \
             --query "properties.policies" -o json || true
           echo "--- the keys and when they die ---"
           az rest --method get \
-            --url "https://management.azure.com$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/aigw-${{ inputs.suffix }}/apiKeys?api-version=2026-11-01" \
+            --url "https://management.azure.com/subscriptions/$ARM_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.ApiManagement/aigateways/$GW/apiKeys?api-version=2026-11-01" \
             --query "value[].{name:name, expires:properties.expirationDate, state:properties.state}" -o table || true
 
       # ---------------------------------------------------------------- down ---
