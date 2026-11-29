@@ -75,11 +75,12 @@ and prints the values to paste into GitHub.
 | Variable | `AZURE_TFSTATE_RG` | `rg-aigw-tfstate-k3rman` |
 | Variable | `AZURE_TFSTATE_SA` | storage account name printed by the script |
 | Variable | `AZURE_TFSTATE_CONTAINER` | `tfstate` |
-| Variable | `AZURE_MODEL_VERSION` | see below |
+| Variable | `AZURE_MODEL_VERSION` | optional: leave it empty and the pipeline reads the version from the region |
 | **Secret** | `AZURE_CLIENT_SECRET` | the client secret value |
 
-`AZURE_MODEL_VERSION` is not decoration: model versions are per region and they change. Read
-the current one, do not guess:
+`AZURE_MODEL_VERSION` is optional on purpose: model versions are per region and they change.
+If the variable is empty the pipeline asks the region for the current one, and fails loudly if
+`gpt-4o-mini` is not there:
 
 ```bash
 az cognitiveservices model list -l westeurope \

@@ -70,7 +70,6 @@ env:
   TF_VAR_location: ${{ inputs.region }}
   TF_VAR_model_name: ${{ inputs.model }}
   TF_VAR_model_capacity: ${{ inputs.tpm_capacity }}
-  TF_VAR_model_version: ${{ vars.AZURE_MODEL_VERSION }}
   TF_VAR_alert_email: ${{ inputs.alert_email }}
   RG: rg-aigw-demo-${{ inputs.suffix }}
 
@@ -111,6 +110,23 @@ jobs:
             --output none
           az account set --subscription "$ARM_SUBSCRIPTION_ID"
           az account show --query "{subscription:name, id:id}" -o table
+
+      # Model versions are per region and they change. The variable wins if it is set;
+      # otherwise the version is read from the region instead of being hardcoded here.
+      - name: Resolve model version
+        run: |
+          set -euo pipefail
+          version="${{ vars.AZURE_MODEL_VERSION }}"
+          if [ -z "$version" ]; then
+            version=$(az cognitiveservices model list -l "$TF_VAR_location" \
+              --query "[?model.name=='$TF_VAR_model_name'].model.version | [0]" -o tsv)
+          fi
+          if [ -z "$version" ] || [ "$version" = "None" ]; then
+            echo "No version found for $TF_VAR_model_name in $TF_VAR_location." >&2
+            exit 1
+          fi
+          echo "model: $TF_VAR_model_name $version"
+          echo "TF_VAR_model_version=$version" >> "$GITHUB_ENV"
 
       # A fixed date would churn the plan on every run; the expiry is resolved here, from
       # ttl_days, so a forgotten key stops working on its own.

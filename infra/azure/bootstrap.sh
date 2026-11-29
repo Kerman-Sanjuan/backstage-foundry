@@ -108,7 +108,8 @@ Variables (not secret):
   AZURE_TFSTATE_RG       $STATE_RG
   AZURE_TFSTATE_SA       $STATE_SA
   AZURE_TFSTATE_CONTAINER $CONTAINER
-  AZURE_MODEL_VERSION    <az cognitiveservices model list -l $LOCATION --query "[?model.name=='gpt-4o-mini'].model.version" -o tsv>
+  AZURE_MODEL_VERSION    optional: leave it empty and the pipeline reads the version
+                         from the region on every run
 
 Secret:
   AZURE_CLIENT_SECRET    the value from Certificates & secrets (never in a file)
