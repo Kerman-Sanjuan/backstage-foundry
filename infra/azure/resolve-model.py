@@ -37,8 +37,11 @@ def main() -> int:
         version = model.get("version") or ""
         if pinned and version != pinned:
             continue
-        # Preview versions are the ones that get retired without notice.
         status = (entry.get("lifecycleStatus") or "").lower()
+        # A deprecated or retiring version cannot be used for a new deployment at all:
+        # Azure answers ServiceModelDeprecating, not a warning.
+        if any(word in status for word in ("deprecat", "retir")):
+            continue
         for sku in model.get("skus") or []:
             name = sku.get("name") or ""
             if name not in PREFERENCE:
