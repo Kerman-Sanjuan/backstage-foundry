@@ -299,7 +299,19 @@ jobs:
       # ---------------------------------------------------------------- down ---
       - name: Terraform destroy
         if: inputs.action == 'down'
-        run: terraform destroy -input=false -auto-approve
+        run: |
+          set -uo pipefail
+          # Deleting a project is an operation on its parent account, so the next delete can
+          # come back as 409 RequestConflict: "another operation is being performed on the
+          # parent resource". It clears on its own, and destroy is idempotent: retry it.
+          for attempt in 1 2 3; do
+            if terraform destroy -input=false -auto-approve; then
+              exit 0
+            fi
+            echo "destroy attempt $attempt failed; waiting for the account to settle"
+            sleep 45
+          done
+          exit 1
 
       - name: Check nothing of the demo is left
         if: inputs.action == 'down'
