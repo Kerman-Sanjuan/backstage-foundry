@@ -612,7 +612,7 @@ export const talk: Talk = {
           callouts: [
             { x: 29.8, y: 8.7, title: bi('Actions', 'Actions'), text: bi('Every step is an action.', 'Cada paso es una acción.') },
             { x: 14.4, y: 57.3, title: bi('catalog:register', 'catalog:register'), text: bi('Ships with Backstage.', 'Viene con Backstage.') },
-            { x: 96, y: 18, title: bi('foundry:ensure-project', 'foundry:ensure-project'), text: bi('Search "foundry": nothing. Ours: 121 lines.', 'Busca "foundry": nada. La nuestra: 121 líneas.') },
+            { x: 96, y: 18, title: bi('foundry:ensure-project', 'foundry:ensure-project'), text: bi('Search "foundry": nothing here. Ours: 116 lines.', 'Busca "foundry": nada aquí. La nuestra: 116 líneas.') },
           ],
           note: bi(
             'The Azure module of Backstage publishes to Azure DevOps. There is no official Foundry action.\nSo the platform team writes one: it calls the Foundry control plane with the platform app identity. 116 lines in foundry-project.ts, 102 in aigateway-key.ts.\nThe gateway action, aigateway-key.ts, follows the same rules: idempotent, fails closed, never returns the key.\nSaying we wrote it is more credible than implying a plugin exists.',
