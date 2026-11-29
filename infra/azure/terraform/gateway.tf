@@ -68,13 +68,15 @@ locals {
       counterKey = ["identity"]
     },
     {
-      # The renewal window of a request limit cannot exceed 300, so a month does not fit
-      # here: the monthly ceiling is expressed per day. 9000 a month is 300 a day.
+      # A request limit is a rate, not a quota: its renewal window cannot exceed 300
+      # seconds ('renewal-period should be equals to or greater than 1 and equals to or less
+      # than 300'), so it can only guard against hammering. The monthly guarantee is the
+      # shared costLimit below, which is money per month and does fit.
       type       = "requestRateLimit"
       scope      = "workspace"
-      count      = ceil(var.shared_request_ceiling / 30)
-      period     = "day"
-      counterKey = []
+      count      = var.requests_per_minute_per_caller
+      period     = "minute"
+      counterKey = ["identity"]
     },
     {
       type       = "costLimit"
