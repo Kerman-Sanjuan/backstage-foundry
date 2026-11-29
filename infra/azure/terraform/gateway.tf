@@ -47,6 +47,8 @@ resource "azapi_resource" "gateway" {
 # gets a 405. The list lives in a local, is published as an output, and the pipeline
 # PATCHes it after the apply. One source of the numbers, one place that writes them.
 locals {
+  # `period` takes minute, hour, day or a time-only ISO 8601 duration — not "month", which
+  # the contract lists but the service refuses. A billing month is PT720H (30 days).
   workspace_policies = [
     {
       type       = "tokenLimit"
@@ -60,14 +62,14 @@ locals {
       scope      = "workspace"
       id         = "team-monthly-spend"
       amount     = var.cost_limit_per_caller_usd
-      period     = "month"
+      period     = "PT720H"
       counterKey = ["identity"]
     },
     {
       type       = "requestRateLimit"
       scope      = "workspace"
       count      = var.shared_request_ceiling
-      period     = "month"
+      period     = "PT720H"
       counterKey = []
     },
     {
@@ -75,7 +77,7 @@ locals {
       scope      = "workspace"
       id         = "gateway-monthly-spend"
       amount     = var.shared_cost_ceiling_usd
-      period     = "month"
+      period     = "PT720H"
       counterKey = []
     },
   ]
