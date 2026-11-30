@@ -6,6 +6,18 @@ k3rman.com look (gruvbox, IBM Plex, warm charcoal) and a small set of layouts.
 A talk is one file. You write both languages side by side, pick a layout per
 slide, and the checks fail the build when something is missing.
 
+## The script
+
+Two files, and they answer different questions:
+
+- `SCRIPT.md` is the per-slide brief: what each slide has to do, what to avoid,
+  and the operational checklist for the room.
+- `SCRIPT-SPOKEN.md` is the talk word for word, one block per slide, with a
+  reference clock. It is in Spanish because the talk is. The clock is not
+  guessed: each block's time is its word count at 130 words per minute plus a
+  declared pause for demos and animations, accumulated from the start time.
+  Re-run it if the deck changes, or the clock starts lying.
+
 ![Cover](docs/screens/en-02.png)
 
 ## Run it
