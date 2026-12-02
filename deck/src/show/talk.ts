@@ -918,7 +918,7 @@ export const talk: Talk = {
         {
           id: 'enablement',
           layout: 'split',
-          title: bi('The API already exists', 'La API ya existe'),
+          title: bi('The meeting app already exists', 'La app de reuniones ya existe'),
           lead: bi(
             'What is missing is not the model. It is the permission, the endpoint and the counter.',
             'Lo que falta no es el modelo. Es el permiso, el endpoint y el contador.',
@@ -950,8 +950,8 @@ export const talk: Talk = {
           layout: 'demo',
           title: bi('Demo 1: from an API without AI to an API with AI', 'Demo 1: de una API sin IA a una API con IA'),
           lead: bi(
-            'The API already exists. The form gives it the project, the key and the reference implementation.',
-            'La API ya existe. El formulario le da el proyecto, la clave y la implementación de referencia.',
+            'The meeting app already exists. The form gives it the project, the key and the reference implementation.',
+            'La app de reuniones ya existe. El formulario le da el proyecto, la clave y la implementación de referencia.',
           ),
           stops: [
             {
