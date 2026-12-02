@@ -17,7 +17,7 @@ import { Stage } from '@/engine/Stage'
 import type { Bi } from './text'
 import { useBi } from './use-text'
 import { glyphs } from './icons'
-import type { DiagramEdge, DiagramNode, Side, Slide } from './talk'
+import type { DiagramEdge, DiagramNode, ParableCard, Side, Slide } from './talk'
 
 export interface SlideMeta {
   /** 1-based position of this slide in the whole talk. */
@@ -44,6 +44,8 @@ type AboutSlide = Extract<Slide, { layout: 'about' }>
 type JourneySlide = Extract<Slide, { layout: 'journey' }>
 type AgendaSlide = Extract<Slide, { layout: 'agenda' }>
 type EventSlide = Extract<Slide, { layout: 'event' }>
+type ParableSlide = Extract<Slide, { layout: 'parable' }>
+type PilotSlide = Extract<Slide, { layout: 'pilot' }>
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -52,7 +54,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * `hidden: false` keeps them opaque from the first frame, which is what the cover
  * needs: the deck is loaded on the projector and the title must already be there.
  */
-function useReveal(hidden = true) {
+function useReveal(hidden = true, stagger = 0.06) {
   const { reducedMotion } = useScene()
   return useSceneTimeline(
     (tl) => {
@@ -60,11 +62,11 @@ function useReveal(hidden = true) {
       tl.fromTo(
         '.rv',
         { y: hidden ? 22 : 14, opacity: hidden ? 0 : 1 },
-        { y: 0, opacity: 1, duration: 0.5, stagger: 0.06, ease: 'power2.out' },
+        { y: 0, opacity: 1, duration: 0.5, stagger, ease: 'power2.out' },
         0,
       )
     },
-    [reducedMotion, hidden],
+    [reducedMotion, hidden, stagger],
   )
 }
 
@@ -890,11 +892,359 @@ export function StoryLayout({ slide, meta }: { slide: StorySlide; meta: SlideMet
   )
 }
 
+/* --------------------------------------------------------------- parable --- */
+
+const PARABLE_COLS = [7, 36.5, 66, 95.5, 125]
+const PARABLE_ROWS = [4, 15.5]
+/** The first team starts in the middle of the top row; the rest fill the grid outwards. */
+const PARABLE_ORDER: Array<[number, number]> = [
+  [2, 0],
+  [0, 0],
+  [1, 0],
+  [3, 0],
+  [4, 0],
+  [0, 1],
+  [1, 1],
+  [2, 1],
+  [3, 1],
+  [4, 1],
+]
+const PARABLE_CARD_W = 26
+const PARABLE_CARD_H = 8
+/** The scene runs for this many seconds. When it ends, the loop replays it. */
+export const PARABLE_SECONDS = 10
+/** The pilot runs once: the queue is the hand-off to the adoption slide. */
+export const PILOT_SECONDS = 9
+
+function ParableCardView({ card, first }: { card: ParableCard; first: boolean }) {
+  const t = useBi()
+  return (
+    <g className={`pl-card ${first ? 'pl-card--first' : ''}`}>
+      <rect width={PARABLE_CARD_W} height={PARABLE_CARD_H} rx={1.2} />
+      <Icon name="app" x={1.4} y={1.8} size={4.2} />
+      <text className="pl-card-name" x={6.6} y={3.2}>
+        {t(card.label)}
+      </text>
+      <text className="pl-card-tag" x={6.6} y={6.1}>
+        {t(card.tag)}
+      </text>
+    </g>
+  )
+}
+
+/**
+ * The same story in timeline units. `unit` is 1 for the scrubbed scene and the
+ * scene duration in seconds for the clock-driven loop. The first line is the
+ * arrival, so it draws at half the speed of the rest.
+ */
+function buildParable(scope: RefObject<HTMLDivElement | null>, tl: gsap.core.Timeline, unit: number, header = true) {
+  const at = (n: number) => n * unit
+  tl.set('.pl-count--1', { opacity: 1 }, 0)
+  tl.set('.pl-count--4, .pl-count--10', { opacity: 0 }, 0)
+  tl.set('.parable-meter-rule', { opacity: 0 }, 0)
+
+  if (header) {
+    tl.fromTo('.rv', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: at(0.14), stagger: at(0.02), ease: 'power2.out' }, 0)
+  }
+  tl.fromTo('.pl-model', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: at(0.14), ease: 'power2.out' }, at(0.02))
+
+  const cards = Array.from(scope.current?.querySelectorAll<SVGGElement>('.pl-card') ?? [])
+  const lines = Array.from(scope.current?.querySelectorAll<SVGPathElement>('.pl-line') ?? [])
+  // One team has a moment alone. Then the top row fills, then the bottom one.
+  const beats = [0.06, 0.24, 0.28, 0.32, 0.36, 0.44, 0.48, 0.52, 0.56, 0.6]
+  cards.forEach((card, i) => {
+    const start = at(beats[i] ?? 0.6)
+    tl.fromTo(card, { opacity: 0, y: 6, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: at(0.12), ease: 'back.out(1.5)' }, start)
+    const line = lines[i]
+    if (!line) return
+    const draw = at(i === 0 ? 0.36 : 0.24)
+    tl.fromTo(line, { drawSVG: '0%', opacity: 1 }, { drawSVG: '100%', opacity: 1, duration: draw, ease: 'power1.inOut' }, start + at(0.02))
+  })
+
+  tl.to('.pl-count--1', { opacity: 0, duration: at(0.08) }, at(0.24))
+  tl.to('.pl-count--4', { opacity: 1, duration: at(0.08) }, at(0.24))
+  tl.to('.pl-count--4', { opacity: 0, duration: at(0.08) }, at(0.4))
+  tl.to('.pl-count--10', { opacity: 1, duration: at(0.08) }, at(0.4))
+
+  // Governance arrives after the apps, as a dashed fence around the shared model.
+  tl.fromTo('.pl-fence', { opacity: 0 }, { opacity: 1, duration: at(0.2) }, at(0.64))
+  tl.to('.parable-meter-rule', { opacity: 1, duration: at(0.15) }, at(0.64))
+
+  tl.to('.pl-card', { opacity: 0.42, duration: at(0.2) }, at(0.68))
+  tl.to('.pl-line', { opacity: 0.25, duration: at(0.2) }, at(0.68))
+  tl.to('.pl-model, .pl-fence', { opacity: 0.5, duration: at(0.2) }, at(0.68))
+
+  tl.fromTo('.parable-final', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: at(0.2), ease: 'power2.out' }, at(0.74))
+  tl.fromTo('.parable-caption', { opacity: 0 }, { opacity: 1, duration: at(0.16) }, at(0.82))
+}
+
+/**
+ * The adoption story: one team, then four, then ten. Each card carries its own key,
+ * quota or prompt; the lines converge on one model. The fence arrives late and the
+ * lines cross it. When the scene ends, a clock-driven copy replays it while the slide
+ * is on screen.
+ */
+export function ParableLayout({ slide, meta }: { slide: ParableSlide; meta: SlideMeta }) {
+  const t = useBi()
+  const { reducedMotion, runtime } = useScene()
+  const scope: RefObject<HTMLDivElement | null> = useSceneTimeline(
+    (tl) => {
+      if (reducedMotion) {
+        tl.set('.pl-count--1, .pl-count--4', { opacity: 0 })
+        tl.set('.pl-count--10, .parable-meter-rule, .pl-fence, .parable-final, .parable-caption', { opacity: 1 })
+        return
+      }
+      buildParable(scope, tl, 1)
+    },
+    [reducedMotion],
+  )
+
+  // The loop is the one thing here that runs on a clock: it starts only after the
+  // scrubbed scene has finished, and it stops the moment the presenter moves.
+  useEffect(() => {
+    if (reducedMotion) return
+    let loop: gsap.core.Timeline | null = null
+    let ctx: gsap.Context | null = null
+    const stop = () => {
+      if (!ctx) return
+      ctx.revert()
+      ctx = null
+      loop = null
+    }
+    const start = () => {
+      if (loop) return
+      ctx = gsap.context(() => {
+        const reset = '.pl-card, .pl-line, .pl-model, .pl-fence, .parable-final, .parable-caption, .pl-count, .parable-meter-rule'
+        loop = gsap.timeline({ repeat: -1, repeatDelay: 1.2, delay: 2 })
+        loop.to(reset, { opacity: 0, duration: 0.45, ease: 'power1.inOut' }, 0)
+        const seq = gsap.timeline()
+        buildParable(scope, seq, PARABLE_SECONDS, false)
+        loop.add(seq, 0.45)
+      }, scope.current ?? undefined)
+    }
+    const off = runtime.onProgress((local, outro) => {
+      if (runtime.state === 'active' && local >= 0.999 && outro === 0) start()
+      else stop()
+    })
+    return () => {
+      off()
+      stop()
+    }
+  }, [runtime, reducedMotion, scope])
+
+  const placed = slide.cards.map((card, i) => {
+    const [col, row] = PARABLE_ORDER[i] ?? [i % 5, Math.floor(i / 5)]
+    const x = PARABLE_COLS[col] ?? 7
+    const y = PARABLE_ROWS[row] ?? 4
+    return { card, i, x, y, x1: x + PARABLE_CARD_W / 2, y1: y + PARABLE_CARD_H }
+  })
+
+  return (
+    <Frame scope={scope}>
+      <Chrome meta={meta} />
+      <div className="parable-head">
+        <div className="parable-head-copy">
+          <p className="kicker rv">{t(slide.kicker)}</p>
+          <Title>{t(slide.title)}</Title>
+          <Lead text={slide.lead} />
+        </div>
+        <div className="parable-meter rv" aria-hidden="true">
+          <span className="parable-meter-count">
+            <span className="pl-count pl-count--1">01</span>
+            <span className="pl-count pl-count--4">04</span>
+            <span className="pl-count pl-count--10">10</span>
+          </span>
+          <span className="parable-meter-unit">{t({ en: 'apps', es: 'apps' })}</span>
+          <span className="parable-meter-rule">{t({ en: '0 shared rules', es: '0 reglas comunes' })}</span>
+        </div>
+      </div>
+      <div className="parable-body">
+        <svg viewBox="0 0 160 60" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(slide.title)}>
+          <g className="pl-fence">
+            <rect x="51" y="42.5" width="58" height="17.5" rx="1.8" />
+          </g>
+          {placed.map(({ i, x1, y1 }) => {
+            const bend = i % 2 === 0 ? -12 : 12
+            return <path className={`pl-line ${i === 0 ? 'pl-line--first' : ''}`} key={`line-${i}`} d={`M${x1} ${y1} C${x1 + bend} ${y1 + 7} ${80 - bend} 40 80 47`} />
+          })}
+          <g className="pl-fence">
+            <text className="pl-fence-label" x="51" y="41.5">
+              {t({ en: 'late governance', es: 'gobierno tardío' })}
+            </text>
+          </g>
+          {placed.map(({ card, i, x, y }) => (
+            <g key={`card-${i}`} transform={`translate(${x} ${y})`}>
+              <ParableCardView card={card} first={i === 0} />
+            </g>
+          ))}
+          <g transform="translate(56 46)">
+            <g className="pl-model">
+              <rect width="48" height="11" rx="1.4" />
+              <Icon name="ai-foundry" x={3} y={2.5} size={6} />
+              <text className="pl-model-name" x="11" y="5.2">
+                Foundry
+              </text>
+              <text className="pl-model-sub" x="11" y="8.2">
+                {t({ en: 'one deployment', es: 'un despliegue' })}
+              </text>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div className="parable-final">
+        <p className="parable-final-text">{t(slide.final)}</p>
+        {slide.caption ? <p className="parable-caption">{t(slide.caption)}</p> : null}
+      </div>
+    </Frame>
+  )
+}
+
+/* ----------------------------------------------------------------- pilot --- */
+
+const PILOT_APP_W = 38
+const PILOT_APP_H = 24
+
+/**
+ * The first app, before the queue. The path is clean because there is only one:
+ * repo, project, key, prompt, gate. Then the rest of the company lines up, and
+ * the branches start to cross the path. The slide hands the mess to the adoption.
+ */
+export function PilotLayout({ slide, meta }: { slide: PilotSlide; meta: SlideMeta }) {
+  const t = useBi()
+  const { reducedMotion } = useScene()
+  const scope: RefObject<HTMLDivElement | null> = useSceneTimeline(
+    (tl) => {
+      if (reducedMotion) {
+        tl.set('.pilot-meter-note, .pilot-ask, .parable-final, .parable-caption', { opacity: 1 })
+        return
+      }
+      tl.fromTo('.rv', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.12, stagger: 0.02, ease: 'power2.out' }, 0)
+      tl.fromTo('.pilot-app', { opacity: 0, y: 8, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.14, ease: 'back.out(1.4)' }, 0.04)
+      tl.fromTo('.pilot-line', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.26, ease: 'power1.inOut' }, 0.12)
+
+      const steps = Array.from(scope.current?.querySelectorAll<SVGGElement>('.pilot-step') ?? [])
+      steps.forEach((step, i) => {
+        tl.fromTo(step, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: 'power2.out' }, 0.2 + i * 0.045)
+      })
+      tl.fromTo('.pilot-model', { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.12, ease: 'power2.out' }, 0.38)
+      tl.to('.pilot-meter-note', { opacity: 1, duration: 0.1 }, 0.42)
+
+      const teams = Array.from(scope.current?.querySelectorAll<SVGGElement>('.pilot-team') ?? [])
+      teams.forEach((team, i) => {
+        const at = 0.54 + i * 0.045
+        tl.fromTo(team, { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.1, ease: 'back.out(1.6)' }, at)
+        const branch = team.querySelector<SVGPathElement>('.pilot-branch')
+        if (branch) tl.fromTo(branch, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.16, ease: 'power1.inOut' }, at + 0.02)
+      })
+      tl.fromTo('.pilot-ask', { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.1 }, 0.6)
+
+      tl.to('.pilot-scene', { opacity: 0.45, duration: 0.14 }, 0.78)
+      tl.fromTo('.parable-final', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.14, ease: 'power2.out' }, 0.82)
+      tl.fromTo('.parable-caption', { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.9)
+    },
+    [reducedMotion],
+  )
+
+  const stepX = [52, 64, 76, 88, 100]
+  const teamX = [48, 68.4, 88.8, 109.2, 129.6]
+
+  return (
+    <Frame scope={scope}>
+      <Chrome meta={meta} />
+      <div className="parable-head">
+        <div className="parable-head-copy">
+          <p className="kicker rv">{t(slide.kicker)}</p>
+          <Title>{t(slide.title)}</Title>
+          <Lead text={slide.lead} />
+        </div>
+        <div className="parable-meter rv" aria-hidden="true">
+          <span className="parable-meter-count">{slide.count.value}</span>
+          <span className="parable-meter-unit">{t(slide.count.unit)}</span>
+          <span className="pilot-meter-note">{t(slide.count.note)}</span>
+        </div>
+      </div>
+      <div className="pilot-body">
+        <svg viewBox="0 0 160 60" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(slide.title)}>
+          <g className="pilot-scene">
+            <path className="pilot-line" d="M43 31H119" />
+            <g transform="translate(5 19)">
+              <g className="pilot-app">
+                <rect width={PILOT_APP_W} height={PILOT_APP_H} rx={1.6} />
+                <Icon name="app" x={2.6} y={2.8} size={5.4} />
+                <text className="pilot-app-name" x={9.4} y={7}>
+                  {t(slide.app.name)}
+                </text>
+                <text className="pilot-app-sub" x={9.4} y={11}>
+                  {t(slide.app.team)}
+                </text>
+                <rect className="pilot-pill" x={2.6} y={15.5} width={9} height={4.2} rx={2.1} />
+                <text className="pilot-pill-text" x={7.1} y={18.4}>
+                  IA
+                </text>
+                <circle className="pilot-done" cx={31.5} cy={17.6} r={2.2} />
+                <path className="pilot-done-mark" d="M30.4 17.6l0.8 0.8 1.5-1.6" />
+              </g>
+            </g>
+            {slide.steps.map((step, i) => (
+              <g key={`step-${i}`} transform={`translate(${stepX[i] ?? 52} 31)`}>
+                <g className="pilot-step">
+                  <circle r={1.4} />
+                  <path className="pilot-step-mark" d="M-0.6 0.1l0.5 0.5 0.9-1" />
+                  <text className="pilot-step-label" x={0} y={i % 2 === 0 ? -4.6 : 6.2}>
+                    {t(step)}
+                  </text>
+                </g>
+              </g>
+            ))}
+            <g transform="translate(119 21)">
+              <g className="pilot-model">
+                <rect width={36} height={20} rx={1.4} />
+                <Icon name="ai-foundry" x={2.6} y={2} size={5.4} />
+                <text className="pilot-model-name" x={9.5} y={6.3}>
+                  Foundry
+                </text>
+                <text className="pilot-model-sub" x={9.5} y={10}>
+                  {t({ en: 'one deployment', es: 'un despliegue' })}
+                </text>
+              </g>
+            </g>
+            {slide.queue.map((team, i) => {
+              const x = teamX[i] ?? 48
+              const target = 52 + i * 12
+              return (
+                <g key={`team-${i}`} transform={`translate(${x} 51)`}>
+                  <g className="pilot-team">
+                    <path className="pilot-branch" d={`M9.25 0 C9.25 -6 ${target - x} -6 ${target - x} -20`} />
+                    <g className="pilot-team-chip">
+                      <rect width={18.5} height={5.4} rx={1.2} />
+                      <text x={9.25} y={3.6}>
+                        {t(team)}
+                      </text>
+                    </g>
+                  </g>
+                </g>
+              )
+            })}
+            <text className="pilot-ask" x={80} y={46.5}>
+              {t(slide.ask)}
+            </text>
+          </g>
+        </svg>
+      </div>
+      <div className="parable-final">
+        <p className="parable-final-text">{t(slide.final)}</p>
+        {slide.caption ? <p className="parable-caption">{t(slide.caption)}</p> : null}
+      </div>
+    </Frame>
+  )
+}
+
 /* ----------------------------------------------------------------- demo --- */
 
 export function DemoLayout({ slide, meta }: { slide: DemoSlide; meta: SlideMeta }) {
   const t = useBi()
-  const scope = useReveal()
+  // Six stops plus the badge, the chrome, the title, the lead and the fallback: keep the reveal inside 0..1.
+  const scope = useReveal(true, 0.045)
   return (
     <Frame scope={scope}>
       <Chrome meta={meta} />
@@ -1136,7 +1486,8 @@ export function JourneyLayout({ slide, meta }: { slide: JourneySlide; meta: Slid
 
 export function AgendaLayout({ slide, meta }: { slide: AgendaSlide; meta: SlideMeta }) {
   const t = useBi()
-  const scope = useReveal()
+  // Seven items plus the chrome, the title and the lead: a tighter stagger keeps the reveal inside 0..1.
+  const scope = useReveal(true, 0.05)
   return (
     <Frame scope={scope}>
       <Chrome meta={meta} />
@@ -1231,6 +1582,10 @@ export function SlideView({ slide, meta }: { slide: Slide; meta: SlideMeta }) {
       return <AgendaLayout slide={slide} meta={meta} />
     case 'event':
       return <EventLayout slide={slide} meta={meta} />
+    case 'parable':
+      return <ParableLayout slide={slide} meta={meta} />
+    case 'pilot':
+      return <PilotLayout slide={slide} meta={meta} />
   }
 }
 

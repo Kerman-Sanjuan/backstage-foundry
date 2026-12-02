@@ -55,6 +55,23 @@ The build takes its base path from Pages, so it also works under `/<repo>/`
 without a custom domain. To serve it at `slides.k3rman.com`, add a `CNAME` file
 with that name in `public/` and point the DNS record at Pages.
 
+## Export to PDF
+
+With the deck running in another terminal (`npm run dev`):
+
+```bash
+npm run review:pdf                       # Spanish, dark, one page per slide
+npm run review:pdf -- --theme light      # Spanish, light
+npm run review:pdf -- --lang en          # English, dark
+npm run review:pdf -- --per-slide        # one PDF per slide too
+```
+
+It writes `review/deck-es.pdf` (or `review/deck-es-light.pdf`) with a 16:9 page
+per slide, and the PNGs in `review/pdf/es/` (or `review/pdf/es-light/`). It
+captures with reduced motion, so every page is the final state and never a frame
+in the middle of an animation. `--per-slide` also writes one PDF per slide in a
+`slides/` folder inside the same directory.
+
 ## What is inside
 
 ```

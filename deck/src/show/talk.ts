@@ -33,6 +33,8 @@ export type LayoutId =
   | 'journey'
   | 'agenda'
   | 'event'
+  | 'parable'
+  | 'pilot'
 
 interface SlideBase {
   /** Unique, short. It shows in the URL hash, so keep it readable. */
@@ -53,6 +55,12 @@ export interface Point {
 export interface Stat {
   value: string
   label: Bi
+}
+
+/** A team in the adoption story. The tag is the mess it brought: a key, a quota, a prompt. */
+export interface ParableCard {
+  label: Bi
+  tag: Bi
 }
 
 export interface Column {
@@ -97,6 +105,20 @@ export type Slide =
   | (SlideBase & { layout: 'journey'; title: Bi; lead?: Bi; trips: Trip[] })
   | (SlideBase & { layout: 'agenda'; title: Bi; lead?: Bi; items: AgendaItem[] })
   | (SlideBase & { layout: 'event'; title: Bi; date: Bi; name: string; photo: string; zones: Zone[]; site: string })
+  | (SlideBase & { layout: 'parable'; kicker: Bi; title: Bi; lead?: Bi; cards: ParableCard[]; final: Bi; caption?: Bi })
+  | (SlideBase & {
+      layout: 'pilot'
+      kicker: Bi
+      title: Bi
+      lead?: Bi
+      app: { name: Bi; team: Bi }
+      steps: Bi[]
+      queue: Bi[]
+      ask: Bi
+      count: { value: string; unit: Bi; note: Bi }
+      final: Bi
+      caption?: Bi
+    })
   | (SlideBase & { layout: 'demo'; title: Bi; lead?: Bi; stops: DemoStop[]; fallback?: Bi })
 
 export type DiagramTone = 'plain' | 'clay' | 'sage' | 'sky' | 'ghost' | 'zone'
@@ -218,8 +240,8 @@ export const talk: Talk = {
           id: 'cover',
           layout: 'event',
           title: bi(
-            'Azure AI Foundry + Backstage: from models to an AI platform for developers',
-            'Azure AI Foundry + Backstage: de los modelos a una plataforma de IA para desarrolladores',
+            'Azure AI Foundry + Backstage: AI for every project, scalable and governed',
+            'Azure AI Foundry + Backstage: IA para cada proyecto, escalable y gobernada',
           ),
           date: bi('Thu, 3 Dec 2026 · 19:00', 'jue., 03/12/2026 · 19:00'),
           name: 'Kerman Sanjuan',
@@ -259,12 +281,85 @@ export const talk: Talk = {
           ),
         },
         {
+          id: 'pilot',
+          layout: 'pilot',
+          kicker: bi('The pilot', 'El piloto'),
+          title: bi('First, one app', 'Primero, una app'),
+          lead: bi('One team, one app, one afternoon. It worked.', 'Un equipo, una app, una tarde. Funcionó.'),
+          app: {
+            name: bi('Minutes', 'Actas'),
+            team: bi('The minutes team', 'Equipo de actas'),
+          },
+          steps: [
+            bi('repo', 'repo'),
+            bi('project', 'proyecto'),
+            bi('key', 'clave'),
+            bi('prompt', 'prompt'),
+            bi('gate', 'gate'),
+          ],
+          queue: [
+            bi('Sales', 'Ventas'),
+            bi('HR', 'RRHH'),
+            bi('Legal', 'Legal'),
+            bi('Finance', 'Finanzas'),
+            bi('Ops', 'Ops'),
+          ],
+          ask: bi('what about us?', '¿y nosotros?'),
+          count: { value: '01', unit: bi('app', 'app'), note: bi('1 key · 1 owner', '1 clave · 1 dueño') },
+          final: bi(
+            'It worked. Then everyone wanted the same.',
+            'Funcionó. Y entonces todos quisieron lo mismo.',
+          ),
+          caption: bi(
+            'The first app was not the problem. The second one was.',
+            'La primera app no fue el problema. El problema fue la segunda.',
+          ),
+          note: bi(
+            'The pilot, in ninety seconds. One team, one app, one afternoon. The path is clean because there is only one: repo, project, key, prompt, gate. The app card and the five steps are the whole argument.\nIt worked. That is important: the platform is not the problem in this slide. The problem starts when the queue arrives.\nThe queue is the rest of the company asking for the same. Do not name them all: let the five chips stand for the twenty that follow.\nThe line to land: the first app was not the problem; the second one was. Then move to the adoption slide.',
+            'El piloto, en noventa segundos. Un equipo, una app, una tarde. El camino está limpio porque solo hay uno: repo, proyecto, clave, prompt, gate. La tarjeta de la app y los cinco pasos son todo el argumento.\nFuncionó. Eso es importante: en esta diapositiva la plataforma no es el problema. El problema empieza cuando llega la cola.\nLa cola es el resto de la empresa pidiendo lo mismo. No los nombres todos: que los cinco chips representen los veinte que vienen detrás.\nLa frase que hay que dejar: la primera app no fue el problema; la segunda sí. Luego pasa a la diapositiva de adopción.',
+          ),
+        },
+        {
+          id: 'adoption',
+          layout: 'parable',
+          kicker: bi('A company like yours', 'Una empresa cualquiera'),
+          title: bi('This is how it starts', 'Así empieza'),
+          lead: bi(
+            'Not with a strategy. With one team solving something in an afternoon.',
+            'No con una estrategia. Con un equipo que resuelve algo en una tarde.',
+          ),
+          cards: [
+            { label: bi('Minutes', 'Actas'), tag: bi('1 key', '1 clave') },
+            { label: bi('Sales', 'Ventas'), tag: bi('own key', 'clave propia') },
+            { label: bi('HR', 'RRHH'), tag: bi('20k quota', 'cuota 20k') },
+            { label: bi('Legal', 'Legal'), tag: bi('prompt v1', 'prompt v1') },
+            { label: bi('Finance', 'Finanzas'), tag: bi('no owner', 'sin dueño') },
+            { label: bi('Ops', 'Operaciones'), tag: bi('own key', 'clave propia') },
+            { label: bi('Marketing', 'Marketing'), tag: bi('prompt v3', 'prompt v3') },
+            { label: bi('Procurement', 'Compras'), tag: bi('80k quota', 'cuota 80k') },
+            { label: bi('Engineering', 'Ingeniería'), tag: bi('unreviewed', 'sin revisar') },
+            { label: bi('Service desk', 'Atención'), tag: bi('own key', 'clave propia') },
+          ],
+          final: bi(
+            'AI reached ten teams. Governance reached none.',
+            'La IA llegó a diez equipos. El gobierno, a ninguno.',
+          ),
+          caption: bi(
+            'Nobody decided it would become unmanageable. It just happened.',
+            'Nadie decidió que fuera inmanejable. Pasó.',
+          ),
+          note: bi(
+            'This is the story before the architecture. One team puts AI in an app in an afternoon. Then sales copies it, then HR, then legal. Each one brings its own key, its own quota, its own prompt.\nThe animation counts the apps: one, four, ten. The number is not a measurement, it is the story. Do not apologise for it.\nThe point is the last line: nobody decided it would become unmanageable. It happened one team at a time.\nKeep it under ninety seconds, then go to the problem slide.',
+            'Esta es la historia antes de la arquitectura. Un equipo mete IA en una app en una tarde. Luego Ventas lo copia, luego RRHH, luego Legal. Cada uno trae su clave, su cuota, su prompt.\nLa animación cuenta las apps: una, cuatro, diez. El número no es una medición, es la historia. No te disculpes por él.\nEl punto es la última frase: nadie decidió que fuera inmanejable. Pasó, equipo a equipo.\nNoventa segundos como máximo y pasa a la diapositiva del problema.',
+          ),
+        },
+        {
           id: 'example',
           layout: 'split',
-          title: bi('An example is not a platform', 'Un ejemplo no es una plataforma'),
+          title: bi('The problem: an example is not a platform', 'El problema: un ejemplo no es una plataforma'),
           lead: bi(
-            'The gateway and the agent have already been on stage today. This hour is about the second time someone asks for them.',
-            'El gateway y el agente ya han estado hoy en el escenario. Esta hora va de la segunda vez que alguien los pide.',
+            'Getting a model into one demo is easy. Making AI available to every project, at scale and under control, is the problem this hour answers.',
+            'Meter un modelo en una demo es fácil. Poner la IA al alcance de cada proyecto, de forma escalable y gobernada, es el problema que responde esta hora.',
           ),
           left: {
             title: bi('What you have seen', 'Lo que ya has visto'),
@@ -287,21 +382,38 @@ export const talk: Talk = {
             'La diferencia entre una demo y una plataforma es lo que pasa la segunda vez.',
           ),
           note: bi(
-            'Name the other sessions and be generous: the 18:00 one, From API Platform to AI Gateway, and the 17:00 one on Entra Agent ID.\nThis slide is what buys the hour: I am not going to repeat their deep dive, I am going to industrialise what they showed.\nThe line: an example scales by copy and paste, and copy and paste is how you end up with ten versions of the same rule.',
-            'Nombra las otras sesiones y sé generoso: la de las 18:00, From API Platform to AI Gateway, y la de las 17:00 sobre Entra Agent ID.\nEsta diapositiva es lo que compra la hora: no voy a repetir su deep dive, voy a industrializar lo que enseñaron.\nLa frase: un ejemplo escala a base de copiar y pegar, y copiar y pegar es como acabas con diez versiones de la misma regla.',
+            'Name the other sessions and be generous: the 18:00 one, From API Platform to AI Gateway, and the 17:00 one on Entra Agent ID.\nThis slide is what buys the hour: I am not going to repeat their deep dive, I am going to industrialise what they showed.\nThe thesis, out loud: this hour is about making AI capabilities available to every project, at scale and under governance.\nThe line: an example scales by copy and paste, and copy and paste is how you end up with ten versions of the same rule.',
+            'Nombra las otras sesiones y sé generoso: la de las 18:00, From API Platform to AI Gateway, y la de las 17:00 sobre Entra Agent ID.\nEsta diapositiva es lo que compra la hora: no voy a repetir su deep dive, voy a industrializar lo que enseñaron.\nLa tesis, en voz alta: esta hora va de disponibilizar capacidades de IA para cada proyecto, de forma escalable y gobernada.\nLa frase: un ejemplo escala a base de copiar y pegar, y copiar y pegar es como acabas con diez versiones de la misma regla.',
+          ),
+        },
+        {
+          id: 'thesis',
+          layout: 'statement',
+          text: bi(
+            'The goal is not a model in a demo. It is every project with AI, without every project inventing its own rules.',
+            'El objetivo no es un modelo en una demo. Es que cada proyecto tenga IA, sin que cada proyecto invente sus propias reglas.',
+          ),
+          attribution: bi('The thesis of this hour', 'La tesis de esta hora'),
+          note: bi(
+            'The problem in one sentence: scale without governance is thirty copies of the same rule; governance without scale is a ticket queue.\nThe rest of the hour is the mechanism: a form, a gateway and a gate.\nDo not explain it yet: the next slide is the agenda.',
+            'El problema en una frase: escala sin gobierno son treinta copias de la misma regla; gobierno sin escala es una cola de tickets.\nEl resto de la hora es el mecanismo: un formulario, un gateway y un gate.\nNo lo expliques todavía: la siguiente diapositiva es la agenda.',
           ),
         },
         {
           id: 'agenda',
           layout: 'agenda',
           title: bi('What we will see', 'Lo que vamos a ver'),
+          lead: bi(
+            'How to make AI capabilities available to projects at scale and under governance.',
+            'Cómo disponibilizar capacidades de IA para los proyectos, de forma escalable y gobernada.',
+          ),
           items: [
             { title: bi('The problem', 'El problema'), text: bi('A team asks for AI, with and without a platform.', 'Un equipo pide IA, con y sin plataforma.') },
             { title: bi('The map', 'El mapa'), text: bi('Three pieces, two flows, one form.', 'Tres piezas, dos flujos, un formulario.') },
             { title: bi('Backstage', 'Backstage'), text: bi('Where the team asks, and the catalog remembers.', 'Donde el equipo pide, y el catálogo recuerda.'), live: true },
             { title: bi('AI Gateway', 'AI Gateway'), text: bi('You have seen it today. Here: who pays, and how much.', 'Hoy ya lo has visto. Aquí: quién paga y cuánto.'), live: true },
             { title: bi('Foundry', 'Foundry'), text: bi('The resource governs, the projects develop.', 'El recurso gobierna, los proyectos desarrollan.') },
-            { title: bi('Demos', 'Demos'), text: bi('The gate that blocks the merge, in the browser.', 'El gate que bloquea el merge, en el navegador.'), live: true },
+            { title: bi('Demos', 'Demos'), text: bi('Enabling an existing API, its counter and the gate.', 'Habilitar una API existente, su contador y el gate.'), live: true },
             { title: bi('Day two', 'Día dos'), text: bi('Lineage, updates and limits.', 'Linaje, actualizaciones y límites.') },
           ],
           note: bi(
@@ -410,7 +522,10 @@ export const talk: Talk = {
           id: 'three-pieces',
           layout: 'points',
           title: bi('Two come as products. One is yours.', 'Dos vienen hechas. Una la montas tú.'),
-          lead: bi('Backstage is the part you have to build, because nobody sells you your own rules.', 'Backstage es la parte que tienes que construir, porque tus reglas no te las vende nadie.'),
+          lead: bi(
+            'Two come as products. The third is your judgement written down, and it is what makes the whole thing scale.',
+            'Dos vienen hechas. La tercera es tu criterio por escrito, y es lo que hace que todo esto escale.',
+          ),
           items: [
             {
               title: bi('Backstage asks', 'Backstage pide'),
@@ -468,7 +583,10 @@ export const talk: Talk = {
             { from: 'app', to: 'gw', fromSide: 'r', toSide: 'b', label: bi('token', 'token'), tone: 'sky' },
             { from: 'gw', to: 'fp', label: bi('MI', 'MI'), tone: 'sky' },
           ],
-          caption: bi('Foundry never sees the developer. It only sees the gateway.', 'Foundry nunca ve al desarrollador. Solo ve al gateway.'),
+          caption: bi(
+            'Provisioning scales; execution is governed. Foundry never sees the developer.',
+            'El aprovisionamiento escala; la ejecución se gobierna. Foundry nunca ve al desarrollador.',
+          ),
           note: bi(
             'Two flows.\nProvisioning, orange: Backstage creates the repo, the team\'s key in the gateway and the Foundry project. It happens once.\nExecution, blue: the app calls the gateway with its token; the gateway reaches Foundry with its managed identity (MI).\nThe gateway is the only piece that sees the caller on every request. That is why it sits in the middle.',
             'Dos flujos.\nAprovisionamiento, naranja: Backstage crea el repo, la clave del equipo en el gateway y el proyecto de Foundry. Pasa una vez.\nEjecución, azul: la app llama al gateway con su token; el gateway llega a Foundry con su identidad gestionada (MI).\nEl gateway es la única pieza que ve al llamante en cada petición. Por eso está en el centro.',
@@ -789,24 +907,100 @@ export const talk: Talk = {
           number: '06',
           title: bi('Demos', 'Demos'),
           lead: bi('Everything running, nothing slides.', 'Todo funcionando, nada de diapositivas.'),
-          note: bi('Section six. Open every tab before the session. The tabs are ready, nothing is built on stage.', 'Sección seis. Abre todas las pestañas antes de la sesión. Las pestañas están listas, nada se construye en el escenario.'),
+          note: bi(
+            'Section six. Open every tab before the session: the API with its 501, Backstage, Azure and GitHub. Nothing is built on stage.\nDemo 1 starts at the API, not at the portal: the problem first, then the form.',
+            'Sección seis. Abre todas las pestañas antes de la sesión: la API con su 501, Backstage, Azure y GitHub. Nada se construye en el escenario.\nLa demo 1 empieza en la API, no en el portal: primero el problema, luego el formulario.',
+          ),
+        },
+        {
+          id: 'enablement',
+          layout: 'split',
+          title: bi('The API already exists', 'La API ya existe'),
+          lead: bi(
+            'What is missing is not the model. It is the permission, the endpoint and the counter.',
+            'Lo que falta no es el modelo. Es el permiso, el endpoint y el contador.',
+          ),
+          left: {
+            title: bi('What the team has', 'Lo que el equipo ya tiene'),
+            items: [
+              bi('An API in production, with its repo and its owner', 'Una API en producción, con su repo y su dueño'),
+              bi('Endpoints that return minutes and actions', 'Endpoints que devuelven actas y acciones'),
+              bi('A 501 where the AI should be', 'Un 501 donde debería estar la IA'),
+            ],
+          },
+          right: {
+            title: bi('What it cannot do alone', 'Lo que no puede hacer solo'),
+            items: [
+              bi('Create a project inside the shared Foundry resource', 'Crear un proyecto dentro del recurso compartido de Foundry'),
+              bi('Get a key that counts its tokens and its spend', 'Obtener una clave que cuente sus tokens y su gasto'),
+              bi('Reach the model without opening the network', 'Llegar al modelo sin abrir la red'),
+            ],
+          },
+          caption: bi('The platform does not write the API. It enables it.', 'La plataforma no escribe la API. La habilita.'),
+          note: bi(
+            'The protagonist is the team, not the platform. It already has an API in production, with a repo and an owner. The AI endpoint is a 501.\nThe wall is not the model: it is the project, the key and the network. That is what the platform gives.\nSay it before the demo: the form will not write their API. It gives it the capability and a reference implementation. The team keeps its code.',
+            'El protagonista es el equipo, no la plataforma. Ya tiene una API en producción, con repo y dueño. El endpoint de IA es un 501.\nLa pared no es el modelo: es el proyecto, la clave y la red. Eso es lo que da la plataforma.\nDilo antes de la demo: el formulario no escribe su API. Le da la capacidad y una implementación de referencia. El código sigue siendo del equipo.',
+          ),
         },
         {
           id: 'demo-1',
           layout: 'demo',
-          title: bi('Demo 1: the form provisions the team', 'Demo 1: el formulario aprovisiona al equipo'),
-          lead: bi('Five fields in. Look at what appears in Azure.', 'Cinco campos entran. Mira lo que aparece en Azure.'),
+          title: bi('Demo 1: from an API without AI to an API with AI', 'Demo 1: de una API sin IA a una API con IA'),
+          lead: bi(
+            'The API already exists. The form gives it the project, the key and the reference implementation.',
+            'La API ya existe. El formulario le da el proyecto, la clave y la implementación de referencia.',
+          ),
           stops: [
-            { where: 'Backstage', text: bi('Create, then "AI agent from the golden path"', 'Create y luego "AI agent from the golden path"') },
-            { where: 'Backstage', text: bi('Fill in the five fields and watch the steps run', 'Rellenar los cinco campos y ver los pasos ejecutarse') },
-            { where: 'Azure', text: bi('Foundry: the new project inside the resource', 'Foundry: el proyecto nuevo dentro del recurso') },
-            { where: 'Azure', text: bi('AI Gateway: the key the team just received', 'AI Gateway: la clave que acaba de recibir el equipo') },
-            { where: 'GitHub', text: bi('The repo, with a protected branch and the required check', 'El repo, con rama protegida y el check requerido') },
+            {
+              where: 'Terminal',
+              text: bi(
+                'The API today: /minutes returns the transcript, /decisions returns 501. A direct call has no endpoint and no key',
+                'La API hoy: /minutes devuelve el acta, /decisions devuelve 501. La llamada directa no tiene endpoint ni clave',
+              ),
+            },
+            {
+              where: 'Backstage',
+              text: bi(
+                'Catalog: the API and its owner. Create, then the template with the workload',
+                'Catálogo: la API y su dueño. Create y luego la plantilla con el workload',
+              ),
+            },
+            {
+              where: 'Backstage',
+              text: bi(
+                'Five fields, and the steps in green: project, key, reference repo, catalog',
+                'Cinco campos, y los pasos en verde: proyecto, clave, repo de referencia, catálogo',
+              ),
+            },
+            {
+              where: 'Azure',
+              text: bi(
+                'Foundry: the new project. Gateway: the key with its expiry date',
+                'Foundry: el proyecto nuevo. Gateway: la clave con su fecha de caducidad',
+              ),
+            },
+            {
+              where: 'Terminal',
+              text: bi(
+                'The existing API with the gateway URL and the key: /decisions returns 200',
+                'La API existente con la URL del gateway y la clave: /decisions devuelve 200',
+              ),
+            },
+            {
+              where: 'Azure',
+              text: bi(
+                'Monitoring: the call attributed to the team key',
+                'Monitoring: la llamada atribuida a la clave del equipo',
+              ),
+            },
           ],
-          fallback: bi('If it fails: say what it would have done and move to demo 2.', 'Si falla: di lo que habría hecho y pasa a la demo 2.'),
+          fallback: bi(
+            'If the form fails: the API already returns 501; show the project and the key in Azure and tell the rest. Demo 2 does not depend on this.',
+            'Si el formulario falla: la API ya devuelve 501; enseña el proyecto y la clave en Azure y cuenta el resto. La demo 2 no depende de esto.',
+          ),
           note: bi(
-            'Open every tab before the session and run the template once ten minutes before: a cold Backstage is slow, and the portal serves the template from its catalog database, so a freshly deployed image can still answer with the previous version for a minute.\nLab state, 29 November: the template completes all five steps for real, and it created the project, its gateway key, the repository and the catalog entry. The GitHub token already carries the workflow scope. The step that can be slow is the project: the first time, Azure takes minutes.\nSay what is real and what is not: this demo touches Backstage, GitHub and Azure, and it is the one that can fail. What does not exist is a recording, and the slide says it.\nThe order of the stops is the argument: the repo appears with the check already required, the team appears in the gateway with its counter, and the catalog already knows who owns it.',
-            'Abre todas las pestañas antes de la sesión y lanza la plantilla una vez diez minutos antes: un Backstage en frío es lento, y el portal sirve la plantilla desde la base de datos de su catálogo, así que una imagen recién desplegada puede responder con la versión anterior durante un minuto.\nEstado del laboratorio, 29 de noviembre: la plantilla completa los cinco pasos de verdad y creó el proyecto, su clave en el gateway, el repositorio y la entrada en el catálogo. El token de GitHub ya lleva scope workflow. Lo que puede tardar es el paso del proyecto: la primera vez Azure tarda minutos.\nDi qué es real y qué no: esta demo toca Backstage, GitHub y Azure, y es la que puede fallar. Lo que no exista es una grabación, y la diapositiva lo dice.\nEl orden de las paradas es el argumento: el repo aparece con el check ya requerido, el equipo aparece en el gateway con su contador y el catálogo ya sabe quién es el dueño.',
+            'Open every tab before the session and run the template once ten minutes before: a cold Backstage is slow, and the portal serves the template from its catalog database, so a freshly deployed image can still answer with the previous version for a minute.\nBefore the demo, leave the API answering 501 on /decisions. That is the before state, and it is real: the code has no AI. The wall is not the model, it is the project, the key and the network.\nLab state, 29 November: the template completes all five steps for real, and it created the project, its gateway key, the repository and the catalog entry. The GitHub token already carries the workflow scope. The step that can be slow is the project: the first time, Azure takes minutes.\nThe repo the template creates is the reference implementation, not the team API. Say it: the platform enables the API, it does not replace it.\nThe key handoff is the one manual step: the action returns the name, not the value. Read it in the gateway, put it in the API environment, and call /decisions. Twenty seconds.\nSay what is real and what is not: this demo touches Backstage, GitHub and Azure, and it is the one that can fail. The existing API is staged; the project, the key and the counter are real.',
+            'Abre todas las pestañas antes de la sesión y lanza la plantilla una vez diez minutos antes: un Backstage en frío es lento, y el portal sirve la plantilla desde la base de datos de su catálogo, así que una imagen recién desplegada puede responder con la versión anterior durante un minuto.\nAntes de la demo, deja la API contestando 501 en /decisions. Ese es el estado de antes, y es real: el código no tiene IA. La pared no es el modelo, es el proyecto, la clave y la red.\nEstado del laboratorio, 29 de noviembre: la plantilla completa los cinco pasos de verdad y creó el proyecto, su clave en el gateway, el repositorio y la entrada en el catálogo. El token de GitHub ya lleva scope workflow. Lo que puede tardar es el paso del proyecto: la primera vez Azure tarda minutos.\nEl repo que crea la plantilla es la implementación de referencia, no la API del equipo. Dilo: la plataforma habilita la API, no la sustituye.\nEl traspaso de la clave es el único paso manual: la acción devuelve el nombre, no el valor. Léela en el gateway, pónla en el entorno de la API y llama a /decisions. Veinte segundos.\nDi qué es real y qué no: esta demo toca Backstage, GitHub y Azure, y es la que puede fallar. La API existente es puesta en escena; el proyecto, la clave y el contador son reales.',
           ),
         },
         {
@@ -972,8 +1166,8 @@ export const talk: Talk = {
             },
           ],
           note: bi(
-            'The hard part nobody demos: a template that generates twenty repos and cannot update them is copy-paste with extra steps.\nOptions, in increasing effort: re-run the template with a diff comment, a Renovate-style bot that opens PRs, or a shared package the repos consume. Pick one before the tenth team.\nNone of this is built in the repository: it is the next step, and the slide says so.\nAlso day two: close the bypass with Azure Policy, move a project from dev to pro, retire a model from the catalog.',
-            'Lo difícil que nadie enseña: una plantilla que genera veinte repos y no puede actualizarlos es copiar y pegar con pasos extra.\nOpciones, de menos a más esfuerzo: relanzar la plantilla con un comentario de diff, un bot tipo Renovate que abre PR, o un paquete compartido que consumen los repos. Elige una antes del décimo equipo.\nNada de esto está construido en el repositorio: es el siguiente paso, y la diapositiva lo dice.\nTambién es día dos: cerrar el bypass con Azure Policy, mover un proyecto de dev a pro, retirar un modelo del catálogo.',
+            'The hard part nobody demos: a template that generates twenty repos and cannot update them is copy-paste with extra steps.\nOptions, in increasing effort: re-run the template with a diff comment, a Renovate-style bot that opens PRs, or a shared package the repos consume. Pick one before the tenth team.\nNone of this is built in the repository: it is the next step, and the slide says so.\nAlso day two: the template that enables an existing repo with a pull request instead of creating a reference one, close the bypass with Azure Policy, move a project from dev to pro, retire a model from the catalog.',
+            'Lo difícil que nadie enseña: una plantilla que genera veinte repos y no puede actualizarlos es copiar y pegar con pasos extra.\nOpciones, de menos a más esfuerzo: relanzar la plantilla con un comentario de diff, un bot tipo Renovate que abre PR, o un paquete compartido que consumen los repos. Elige una antes del décimo equipo.\nNada de esto está construido en el repositorio: es el siguiente paso, y la diapositiva lo dice.\nTambién es día dos: la plantilla que habilita un repo existente con una pull request en vez de crear uno de referencia, cerrar el bypass con Azure Policy, mover un proyecto de dev a pro, retirar un modelo del catálogo.',
           ),
         },
         {
@@ -1004,8 +1198,8 @@ export const talk: Talk = {
           layout: 'closing',
           title: bi('A form, a gateway and a gate', 'Un formulario, un gateway y un gate'),
           lead: bi(
-            'Everything else is a decision someone should have written down.',
-            'Todo lo demás es una decisión que alguien debería haber dejado escrita.',
+            'Scalable through a form, governed by a gateway and a gate. Everything else is a decision someone should have written down.',
+            'Escalable con un formulario, gobernada con un gateway y un gate. Todo lo demás es una decisión que alguien debería haber dejado escrita.',
           ),
           links: [
             { label: bi('Repository', 'Repositorio'), value: 'github.com/Kerman-Sanjuan/backstage-foundry' },

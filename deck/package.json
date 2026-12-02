@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "i18n:check": "node scripts/check-i18n.mjs",
     "talk:check": "node scripts/check-talk.mjs",
-    "review:export": "node scripts/review-export.mjs"
+    "review:export": "node scripts/review-export.mjs",
+    "review:pdf": "node scripts/review-pdf.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

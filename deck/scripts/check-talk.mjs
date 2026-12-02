@@ -11,7 +11,7 @@
 import { pathToFileURL } from 'node:url'
 
 const URL_BASE = new URL('../src/show/talk.ts', import.meta.url)
-const LAYOUTS = ['cover', 'section', 'points', 'statement', 'stats', 'quote', 'code', 'split', 'steps', 'closing', 'diagram', 'screenshot', 'story', 'demo', 'about', 'journey', 'agenda', 'event']
+const LAYOUTS = ['cover', 'section', 'points', 'statement', 'stats', 'quote', 'code', 'split', 'steps', 'closing', 'diagram', 'screenshot', 'story', 'demo', 'about', 'journey', 'agenda', 'event', 'parable', 'pilot']
 const MAX_RATIO = 1.8
 const problems = []
 const warnings = []
