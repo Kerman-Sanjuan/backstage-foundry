@@ -524,10 +524,10 @@ export const talk: Talk = {
         {
           id: 'three-pieces',
           layout: 'points',
-          title: bi('Two come as products. One is yours.', 'Dos vienen hechas. Una la montas tú.'),
+          title: bi('What you cannot buy', 'Lo que no se compra'),
           lead: bi(
-            'Two come as products. The third is your judgement written down, and it is what makes the whole thing scale.',
-            'Dos vienen hechas. La tercera es tu criterio por escrito, y es lo que hace que todo esto escale.',
+            'The gateway and Foundry are products you configure. Backstage is where your rules live, and those are not for sale.',
+            'El gateway y Foundry son productos que configuras. Backstage es donde viven tus reglas, y esas no están en venta.',
           ),
           items: [
             {
@@ -547,8 +547,8 @@ export const talk: Talk = {
             },
           ],
           note: bi(
-            'The frame of the hour: two pieces are products, one is your judgement written down. Do not sell the gateway and Foundry, they have their own session.\nBackstage is CNCF Incubating, not graduated: someone in the room knows.\nThe repository is the fourth piece: it says what is allowed. That one is also yours.',
-            'El marco de la hora: dos piezas son producto, una es tu criterio por escrito. No vendas el gateway ni Foundry, tienen su propia sesión.\nBackstage es CNCF Incubating, no graduado: alguien en la sala lo sabe.\nEl repositorio es la cuarta pieza: dice lo que está permitido. Esa también es tuya.',
+            'The gateway and Foundry are products. Backstage is your judgement written down: who asks, who owns, what is allowed. That is the piece nobody sells you.\nBackstage is CNCF Incubating, not graduated: someone in the room knows.\nThe repository is the fourth piece: it says what is allowed. That one is also yours.',
+            'El gateway y Foundry son producto. Backstage es tu criterio por escrito: quién pide, quién es dueño, qué está permitido. Esa es la pieza que no te vende nadie.\nBackstage es CNCF Incubating, no graduado: alguien en la sala lo sabe.\nEl repositorio es la cuarta pieza: dice lo que está permitido. Esa también es tuya.',
           ),
         },
       ],
