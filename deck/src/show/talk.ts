@@ -524,16 +524,19 @@ export const talk: Talk = {
         {
           id: 'three-pieces',
           layout: 'points',
-          title: bi('What you cannot buy', 'Lo que no se compra'),
+          title: bi('Backstage is your code', 'Backstage es código tuyo'),
           lead: bi(
-            'The gateway and Foundry are products you configure. Backstage is where your rules live, and those are not for sale.',
-            'El gateway y Foundry son productos que configuras. Backstage es donde viven tus reglas, y esas no están en venta.',
+            'The gateway and Foundry are services you configure. Backstage is the template, the catalog and the actions: code your team maintains.',
+            'El gateway y Foundry son servicios que configuras. Backstage es la plantilla, el catálogo y las acciones: código que mantiene tu equipo.',
           ),
           items: [
             {
               title: bi('Backstage asks', 'Backstage pide'),
               icon: 'backstage',
-              text: bi('The form, the catalog and who answers for what. This is your work.', 'El formulario, el catálogo y quién responde por qué. Esto es trabajo tuyo.'),
+              text: bi(
+                'The form, the catalog and who answers for what. Code you maintain.',
+                'El formulario, el catálogo y quién responde por qué. Código que mantiene tu equipo.',
+              ),
             },
             {
               title: bi('The gateway measures', 'El gateway mide'),
@@ -547,8 +550,8 @@ export const talk: Talk = {
             },
           ],
           note: bi(
-            'The gateway and Foundry are products. Backstage is your judgement written down: who asks, who owns, what is allowed. That is the piece nobody sells you.\nBackstage is CNCF Incubating, not graduated: someone in the room knows.\nThe repository is the fourth piece: it says what is allowed. That one is also yours.',
-            'El gateway y Foundry son producto. Backstage es tu criterio por escrito: quién pide, quién es dueño, qué está permitido. Esa es la pieza que no te vende nadie.\nBackstage es CNCF Incubating, no graduado: alguien en la sala lo sabe.\nEl repositorio es la cuarta pieza: dice lo que está permitido. Esa también es tuya.',
+            'The gateway and Foundry are products you configure. Backstage is code you maintain: the template, the catalog and the actions. That is where your rules are, and it changes when the rules change.\nBackstage is CNCF Incubating, not graduated: someone in the room knows.\nThe repository is the fourth piece: it says what is allowed. That one is also yours.',
+            'El gateway y Foundry son productos que configuras. Backstage es código que mantienes: la plantilla, el catálogo y las acciones. Ahí están tus reglas, y cambia cuando cambian las reglas.\nBackstage es CNCF Incubating, no graduado: alguien en la sala lo sabe.\nEl repositorio es la cuarta pieza: dice lo que está permitido. Esa también es tuya.',
           ),
         },
       ],
