@@ -417,7 +417,7 @@ export const talk: Talk = {
             { title: bi('AI Gateway', 'AI Gateway'), text: bi('It has its own session. Here: who pays, and how much.', 'Tiene su propia sesión. Aquí: quién paga y cuánto.'), live: true },
             { title: bi('Foundry', 'Foundry'), text: bi('The resource governs, the projects develop.', 'El recurso gobierna, los proyectos desarrollan.') },
             { title: bi('Demos', 'Demos'), text: bi('Enabling an existing API, its counter and the gate.', 'Habilitar una API existente, su contador y el gate.'), live: true },
-            { title: bi('Day two', 'Día dos'), text: bi('Lineage, updates and limits.', 'Linaje, actualizaciones y límites.') },
+            { title: bi('With ten teams', 'Con diez equipos'), text: bi('Lineage, updates and limits.', 'Linaje, actualizaciones y límites.') },
           ],
           note: bi(
             'Thirty seconds. Say which three parts are live, because that is the promise of the hour: three demos, no slides in between.\nTell them the deck is public and the repository too.\nAnd say out loud that the gateway has its own session: it sets the expectation that you will not repeat it.',
@@ -1143,13 +1143,13 @@ export const talk: Talk = {
     },
     {
       id: 'after',
-      title: bi('Day two', 'Día dos'),
+      title: bi('With ten teams', 'Con diez equipos'),
       slides: [
         {
           id: 'after-section',
           layout: 'section',
           number: '07',
-          title: bi('Day two', 'Día dos'),
+          title: bi('With ten teams', 'Con diez equipos'),
           lead: bi('Lineage, updates and limits.', 'Linaje, actualizaciones y límites.'),
           note: bi('Section seven. What happens after the demo, when there are ten teams.', 'Sección siete. Lo que pasa después de la demo, cuando hay diez equipos.'),
         },
@@ -1180,7 +1180,7 @@ export const talk: Talk = {
         {
           id: 'after',
           layout: 'story',
-          title: bi('Day two: the template changes', 'Día dos: la plantilla cambia'),
+          title: bi('When the template changes', 'Cuando cambia la plantilla'),
           lead: bi('Ten teams already have a repo. Then the template gets an update.', 'Diez equipos ya tienen su repo. Y la plantilla recibe una actualización.'),
           lanes: [
             {
@@ -1206,8 +1206,8 @@ export const talk: Talk = {
             },
           ],
           note: bi(
-            'The hard part nobody demos: a template that generates twenty repos and cannot update them is copy-paste with extra steps.\nOptions, in increasing effort: re-run the template with a diff comment, a Renovate-style bot that opens PRs, or a shared package the repos consume. Pick one before the tenth team.\nNone of this is built in the repository: it is the next step, and the slide says so.\nAlso day two: the template that enables an existing repo with a pull request instead of creating a reference one, close the bypass with Azure Policy, move a project from dev to pro, retire a model from the catalog.',
-            'Lo difícil que nadie enseña: una plantilla que genera veinte repos y no puede actualizarlos es copiar y pegar con pasos extra.\nOpciones, de menos a más esfuerzo: relanzar la plantilla con un comentario de diff, un bot tipo Renovate que abre PR, o un paquete compartido que consumen los repos. Elige una antes del décimo equipo.\nNada de esto está construido en el repositorio: es el siguiente paso, y la diapositiva lo dice.\nTambién es día dos: la plantilla que habilita un repo existente con una pull request en vez de crear uno de referencia, cerrar el bypass con Azure Policy, mover un proyecto de dev a pro, retirar un modelo del catálogo.',
+            'The hard part nobody demos: a template that generates twenty repos and cannot update them is copy-paste with extra steps.\nOptions, in increasing effort: re-run the template with a diff comment, a Renovate-style bot that opens PRs, or a shared package the repos consume. Pick one before the tenth team.\nNone of this is built in the repository: it is the next step, and the slide says so.\nAlso with ten teams: the template that enables an existing repo with a pull request instead of creating a reference one, close the bypass with Azure Policy, move a project from dev to pro, retire a model from the catalog.',
+            'Lo difícil que nadie enseña: una plantilla que genera veinte repos y no puede actualizarlos es copiar y pegar con pasos extra.\nOpciones, de menos a más esfuerzo: relanzar la plantilla con un comentario de diff, un bot tipo Renovate que abre PR, o un paquete compartido que consumen los repos. Elige una antes del décimo equipo.\nNada de esto está construido en el repositorio: es el siguiente paso, y la diapositiva lo dice.\nTambién con diez equipos: la plantilla que habilita un repo existente con una pull request en vez de crear uno de referencia, cerrar el bypass con Azure Policy, mover un proyecto de dev a pro, retirar un modelo del catálogo.',
           ),
         },
         {
