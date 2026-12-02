@@ -36,7 +36,7 @@ Run through this list once, and only once, before blaming the workflow for anyth
    (`repo:Kerman-Sanjuan@57189534/backstage-foundry@1461193113:ref:refs/heads/main`), so a
    `workflow_dispatch` from a feature branch fails at login with `AADSTS700213`, not with an
    error about Azure. Merge first, then dispatch.
-2. **The resource group exists.** It is Kerman's, not Terraform's: Terraform reads it with
+2. **The resource group exists.** It is yours, not Terraform's: Terraform reads it with
    `data "azurerm_resource_group"` and never deletes it. `bootstrap.sh` creates it if missing.
 3. **The state storage account exists**, in that same group, as
    `sttf` + the group name without `rg-` or dashes (`sttfksmaclaigwwe01`). `bootstrap.sh` creates
