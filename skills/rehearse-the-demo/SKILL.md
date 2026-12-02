@@ -34,6 +34,8 @@ to fail. Demo 2 is the first one that goes if the clock runs.
    from its catalog database, so a freshly deployed image can still answer with the previous version for
    about a minute.
 5. The Azure side is up (the `demo azure` workflow, action `status`) or the recordings are ready.
+   `skills/lifecycle-the-demo` is the procedure for bringing it up, reading its state and taking it
+   down without leaving a charge behind.
 6. A 40–60 second screen recording of each demo, open in a tab, not in a folder.
 7. Every tab in the order it will be used, and nothing else: Backstage form, GitHub PR, terminal, Azure.
 8. The key never on screen: in a shell variable, no `echo`, no `set -x`.

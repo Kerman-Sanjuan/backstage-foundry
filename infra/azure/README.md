@@ -8,19 +8,21 @@ written in **Terraform** and driven by one manually dispatched workflow:
 
 | Input | What it does |
 |---|---|
-| `action: up` | resource group, Foundry account and one small deployment, AI Gateway, model provider, model, alias, policies, two team keys, budget |
-| `action: down` | `terraform destroy` and then waits until the resource group is actually gone |
+| `action: up` | Foundry account and one small deployment, AI Gateway, model provider, model, alias, policies, two team keys, budget |
+| `action: down` | `terraform destroy`, then waits until no demo resource is left. The resource group stays |
 | `action: status` | read-only: terraform outputs, what Azure says exists, the policies in force, when the keys expire |
 
-`down` refuses to run unless you type the resource group name in `confirm`.
+`down` refuses to run unless you type the resource group name in `confirm`. The group itself is
+yours: `up` never creates it (`bootstrap.sh` does, once) and `down` never deletes it.
 
 ## Why it is built this way
 
 - **Everything in one resource group, in one state file.** `destroy` is the whole teardown.
   There is no list of resources to remember and no orphan charge.
-- **The state lives outside the group being destroyed.** A storage account in
-  `rg-aigw-tfstate-<suffix>`, so `destroy` does not delete the file that remembers what to
-  destroy. `bootstrap.sh` creates it once.
+- **The state outlives what it destroys.** `bootstrap.sh` creates the storage account once —
+  `sttf` + the group name without `rg-` or dashes, so `sttfksmaclaigwwe01` — **inside your group**.
+  `destroy` empties that group but never deletes it, so the file that remembers what to delete
+  survives. The stack never manages the storage account itself.
 - **The key expires.** `ttl_days` is applied to every team key (`expirationDate`), resolved
   at run time. A forgotten teardown stops working on its own.
 - **Caps live in the code, not in the portal.** `terraform/variables.tf` holds the token
@@ -211,8 +213,8 @@ terraform destroy
 - The Foundry deployment bills per token, at one capacity unit (1K tokens per minute). A
   rehearsal and a talk are cents.
 - `destroy` removes every one of those charges. A soft-deleted Foundry account keeps its name
-  reserved for a few days but does not bill. The state storage account costs cents per month
-  and lives outside the demo group on purpose.
+  reserved for a few days but does not bill. The state storage account costs cents per month and
+  is never touched by the stack.
 
 ## What this does not cover yet
 
@@ -225,7 +227,11 @@ terraform destroy
 
 ## Honest state
 
-`terraform validate` passes, and the ARM shapes come from the official examples of
-api-version `2026-11-01`, not from memory. **It has never been applied against a real
-subscription**: the first `action: up` is the first real test. Expect at most one round of
-fixes on resource bodies, and read the error text rather than the plan.
+Applied against a real subscription, not only validated: `up → down → up` was run end to end, the
+alias answered `200` with `usage.total_tokens > 0` on every `up` (the run fails otherwise), and
+`down` closed with the resource group still there and no demo resource left in it. The ARM shapes
+come from the official examples of api-version `2026-11-01`, not from memory.
+
+What still needs a human: purging a soft-deleted Foundry account is a subscription-scoped action,
+so the `up` that follows a `down` needs that name freed — either the tight role from
+`grant-lifecycle.sh`, signed once, or a purge by hand in the portal. Everything else is two buttons.

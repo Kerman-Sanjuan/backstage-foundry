@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "up creates everything, down deletes the resource group, status only reads"
+        description: "up creates every demo resource, down empties the group, status only reads"
         type: choice
         options: [up, down, status]
         default: status
