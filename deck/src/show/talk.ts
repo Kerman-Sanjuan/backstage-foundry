@@ -475,7 +475,7 @@ export const talk: Talk = {
               stations: [
                 { prop: 'backstage', label: bi('Form', 'Formulario') },
                 { prop: 'github', label: bi('Repo', 'Repo') },
-                { prop: 'apim', label: bi('Gateway', 'Gateway') },
+                { prop: 'ai-gateway', label: bi('Gateway', 'Gateway') },
                 { prop: 'ai-foundry', label: bi('Project', 'Proyecto') },
                 { prop: 'check', label: bi('Ready', 'Listo') },
               ],
@@ -540,7 +540,7 @@ export const talk: Talk = {
             },
             {
               title: bi('The gateway measures', 'El gateway mide'),
-              icon: 'apim',
+              icon: 'ai-gateway',
               text: bi('A managed service you configure, not software you operate.', 'Un servicio gestionado que configuras, no software que operas.'),
             },
             {
@@ -577,7 +577,7 @@ export const talk: Talk = {
             { id: 'dev', icon: 'user', x: 4, y: 2, w: 28, h: 13, label: bi('Developer', 'Developer'), sub: bi('a team', 'un equipo') },
             { id: 'bs', icon: 'backstage', x: 58, y: 2, w: 44, h: 13, label: bi('Backstage', 'Backstage'), sub: bi('asks and registers', 'pide y registra'), tone: 'clay' },
             { id: 'repo', icon: 'github', x: 4, y: 27, w: 38, h: 14, label: bi('Repo', 'Repo'), sub: bi('required check', 'check requerido') },
-            { id: 'gw', icon: 'apim', x: 60, y: 27, w: 40, h: 14, label: bi('AI Gateway', 'AI Gateway'), sub: bi('counts tokens', 'cuenta tokens'), tone: 'sky' },
+            { id: 'gw', icon: 'ai-gateway', x: 60, y: 27, w: 40, h: 14, label: bi('AI Gateway', 'AI Gateway'), sub: bi('counts tokens', 'cuenta tokens'), tone: 'sky' },
             { id: 'fp', icon: 'ai-foundry', x: 118, y: 27, w: 40, h: 14, label: bi('Foundry', 'Foundry'), sub: bi('project + model', 'proyecto + modelo'), tone: 'sage' },
             { id: 'app', icon: 'app', x: 4, y: 47, w: 38, h: 11, label: bi('Team app', 'App del equipo') },
           ],
@@ -606,7 +606,7 @@ export const talk: Talk = {
           nodes: [
             { id: 'n1', icon: 'template', x: 1, y: 2, w: 27, h: 29, label: bi('Skeleton', 'Esqueleto'), sub: bi('fetch:\ntemplate', 'fetch:\ntemplate'), tone: 'clay' },
             { id: 'n2', icon: 'foundry-project', x: 33.5, y: 3, w: 27, h: 28, label: bi('Foundry\nproject', 'Proyecto\nFoundry'), sub: bi('foundry:\nensure-project', 'foundry:\nensure-project'), tone: 'sage' },
-            { id: 'n3', icon: 'apim', x: 66, y: 3, w: 27, h: 28, label: bi('Gateway', 'Gateway'), sub: bi('aigateway:\nensure-key', 'aigateway:\nensure-key'), tone: 'sky' },
+            { id: 'n3', icon: 'ai-gateway', x: 66, y: 3, w: 27, h: 28, label: bi('Gateway', 'Gateway'), sub: bi('aigateway:\nensure-key', 'aigateway:\nensure-key'), tone: 'sky' },
             { id: 'n4', icon: 'github', x: 98.5, y: 3, w: 27, h: 28, label: bi('Repo', 'Repo'), sub: bi('publish:\ngithub', 'publish:\ngithub'), tone: 'clay' },
             { id: 'n5', icon: 'backstage', x: 131, y: 3, w: 27, h: 28, label: bi('Catalog', 'Catálogo'), sub: bi('catalog:\nregister', 'catalog:\nregister'), tone: 'clay' },
             { id: 'r1', x: 1, y: 41, w: 27, h: 16, label: bi('agent\nevals\ninfra', 'agent\nevals\ninfra') },
@@ -657,7 +657,7 @@ export const talk: Talk = {
             { id: 'bs', icon: 'backstage', x: 56, y: 17, w: 44, h: 24, label: bi('Backstage', 'Backstage'), sub: bi('catalog + template', 'catálogo + plantilla'), tone: 'clay' },
             { id: 'o1', icon: 'github', x: 114, y: 1, w: 44, h: 12, label: bi('Repo', 'Repo'), sub: bi('agent, evals, infra', 'agent, evals, infra') },
             { id: 'o2', icon: 'foundry-project', x: 114, y: 16, w: 44, h: 12, label: bi('Foundry project', 'Proyecto Foundry'), sub: bi('custom action', 'acción propia'), tone: 'sage' },
-            { id: 'o3', icon: 'apim', x: 114, y: 31, w: 44, h: 12, label: bi('Gateway key', 'Clave del gateway'), sub: bi('custom action', 'acción propia'), tone: 'sky' },
+            { id: 'o3', icon: 'ai-gateway', x: 114, y: 31, w: 44, h: 12, label: bi('Gateway key', 'Clave del gateway'), sub: bi('custom action', 'acción propia'), tone: 'sky' },
             { id: 'o4', icon: 'backstage', x: 114, y: 46, w: 44, h: 12, label: bi('Catalog entry', 'Entrada de catálogo'), sub: bi('owner, dependencies', 'dueño, dependencias') },
             { id: 'no', x: 56, y: 46, w: 44, h: 12, label: bi('No deploys, no evals', 'Sin despliegues ni evals'), tone: 'ghost' },
           ],
@@ -772,7 +772,7 @@ export const talk: Talk = {
           number: '04',
           title: bi('AI Gateway', 'AI Gateway'),
           lead: bi('It has its own session. Here, only what the platform has to guarantee.', 'Tiene su propia sesión. Aquí, solo lo que la plataforma tiene que garantizar.'),
-          icon: 'apim',
+          icon: 'ai-gateway',
           note: bi('Say it: this is not the gateway deep dive. Two slides: what the platform guarantees per team, and the policy as the contract. If someone wants the internals, point them to that session.', 'Dilo: esto no es el deep dive del gateway. Dos diapositivas: lo que la plataforma garantiza por equipo, y la política como contrato. Si alguien quiere las tripas, remite a esa sesión.'),
         },
         {
@@ -781,7 +781,7 @@ export const talk: Talk = {
           title: bi('The gateway sees who is calling', 'El gateway ve quién llama'),
           lead: bi('What it offers: limits, attribution, stable aliases.', 'Qué ofrece: límites, atribución, alias estables.'),
           nodes: [
-            { id: 'zgw', icon: 'apim', x: 46, y: 1, w: 66, h: 47, label: bi('Azure AI Gateway', 'Azure AI Gateway'), tone: 'zone', accent: 'sky' },
+            { id: 'zgw', icon: 'ai-gateway', x: 46, y: 1, w: 66, h: 47, label: bi('Azure AI Gateway', 'Azure AI Gateway'), tone: 'zone', accent: 'sky' },
             { id: 'a', icon: 'app', x: 3, y: 4, w: 36, h: 11, label: bi('Team A app', 'App equipo A') },
             { id: 'b', icon: 'app', x: 3, y: 19, w: 36, h: 11, label: bi('Team B app', 'App equipo B') },
             { id: 'c', x: 3, y: 48, w: 36, h: 10, label: bi('Team C', 'Equipo C'), sub: bi('holds a key', 'tiene una clave'), tone: 'ghost' },
@@ -801,6 +801,23 @@ export const talk: Talk = {
           note: bi(
             'Ninety seconds, no more: the gateway has its own session.\nFour things happen inside: the caller shows up with a key or an Entra token, the token limit is counted per caller, the gateway reaches Foundry with its own identity, and Monitoring books the calls to that key. Over the limit: 429 with Retry-After, and the backend is never called.\nThe key identifies the caller; it does not scope permissions: one key opens everything published on the gateway. Per-model permissions are Entra ID.\nTeam C keeps its own key to the model endpoint: it skips everything. Closing that is local_auth_enabled = false on Foundry plus RBAC, and Azure Policy against direct deployments in spoke projects. Governance, not a gateway feature.\nFor a single team, Foundry quotas are enough: the gateway earns its place when several callers share capacity.',
             'Noventa segundos, ni uno más: el gateway tiene su propia sesión.\nDentro pasan cuatro cosas: el llamante se presenta con una clave o con un token de Entra, el límite de tokens se cuenta por llamante, el gateway llega a Foundry con su propia identidad y Monitoring apunta las llamadas a esa clave. Al pasarse: 429 con Retry-After, y el backend no se llega a llamar.\nLa clave identifica al que llama; no acota permisos: una clave abre todo lo publicado en el gateway. Los permisos por modelo son Entra ID.\nEl equipo C tiene su propia clave del endpoint del modelo: se salta todo. Cerrarlo es local_auth_enabled = false en Foundry más RBAC, y Azure Policy contra despliegues directos en los proyectos spoke. Gobierno, no una función del gateway.\nPara un solo equipo bastan las cuotas de Foundry: el gateway se justifica cuando varios llamantes comparten capacidad.',
+          ),
+        },
+        {
+          id: 'gateway-portal',
+          layout: 'screenshot',
+          title: bi('The counter, where it is read', 'El contador, donde se lee'),
+          image: 'shots/aigateway-monitoring.png',
+          url: 'ai.gateway.azure.com · Monitoring',
+          callouts: [
+            { x: 21.5, y: 16, title: bi('Whose numbers', 'De quién son'), text: bi('The picker decides: one key, one Entra identity, or all of them.', 'El selector decide: una clave, una identidad de Entra, o todas.') },
+            { x: 30, y: 30.5, title: bi('Cost, estimated', 'Coste, estimado'), text: bi('The gateway prices the tokens it saw. To steer by, not to invoice.', 'El gateway pone precio a los tokens que vio. Para decidir, no para facturar.') },
+            { x: 86.5, y: 31, title: bi('What a policy stopped', 'Lo que una política paró'), text: bi('Blocked calls are counted too: the same screen proves the limit ran.', 'Las llamadas bloqueadas también cuentan: la misma pantalla prueba que el límite actuó.') },
+            { x: 60, y: 70, title: bi('Shape of the day', 'La forma del día'), text: bi('Volume per minute. Without it, the first sign of a runaway agent is the invoice.', 'Volumen por minuto. Sin esto, la primera señal de un agente desbocado es la factura.') },
+          ],
+          note: bi(
+            'The capture is the product portal, on Microsoft\'s sample tenant: read the screen, not the numbers. Live, the same screen with our gateway in the switcher.\nFour things, four questions: whose numbers, how much estimated money, what the policies refused, and what the day looked like.\nCost is an estimate computed from the tokens the gateway saw: it is a fence, not an accountant. Say it before someone asks.\nAnd this screen is why the key matters: the counter is keyed on what the caller presents, so the report has a name on it.',
+            'La captura es el portal del producto, con el tenant de ejemplo de Microsoft: se lee la pantalla, no las cifras. En vivo, la misma pantalla con nuestro gateway en el selector.\nCuatro cosas, cuatro preguntas: de quién son los números, cuánto dinero estimado, qué rechazaron las políticas y qué forma tuvo el día.\nEl coste es una estimación calculada con los tokens que vio el gateway: es una valla, no un contable. Dilo antes de que alguien pregunte.\nY esta pantalla es el motivo de que la clave importe: el contador se apoya en lo que presenta el llamante, así que el informe lleva un nombre.',
           ),
         },
         {
@@ -829,6 +846,23 @@ export const talk: Talk = {
           note: bi(
             'A 200 token answer and a 30 000 token summary are one request each: any limit in requests limits nothing.\nFour policies, three ideas. counterKey identity gives one counter per caller, so the limit and the spend belong to a team and not to the gateway. counterKey empty is the shared counter: five dollars a month for the whole gateway, the ceiling nobody walks past.\nAnd the two policies with a month are money, not requests. That is not a preference, it is the API: costLimit accepts month, requestRateLimit only accepts minute, hour, day or an ISO duration, and its window cannot exceed 300 seconds. A monthly request quota does not exist, so the request policy is a rate that stops hammering and the monthly guarantee is the cost ceiling.\nThe key is what the counter is keyed on, so its name travels with the cost report and with the telemetry. The cost limit is an estimate: admitted or concurrent requests can overshoot it. A fence, not an accountant.\nAnd the key identifies the caller, it does not scope permissions: one key opens everything published on the gateway. Per-model permissions are Entra ID.',
             'Una respuesta de 200 tokens y un resumen de 30 000 son una petición cada uno: un límite en peticiones no limita nada.\nCuatro políticas, tres ideas. counterKey identity da un contador por llamante, así que el límite y el gasto son del equipo y no del gateway. counterKey vacío es el contador compartido: cinco dólares al mes para todo el gateway, la valla por la que nadie pasa.\nY las dos políticas con mes son dinero, no peticiones. No es una preferencia, es la API: costLimit acepta month, requestRateLimit solo acepta minute, hour, day o una duración ISO, y su ventana no puede pasar de 300 segundos. Un cupo mensual de peticiones no existe, así que la política de peticiones es un ritmo que evita el machaque y la garantía mensual es el techo de coste.\nLa clave es sobre lo que se cuenta, así que su nombre viaja con el informe de coste y con la telemetría. El límite de coste es una estimación: peticiones admitidas o concurrentes pueden pasarse. Una valla, no un contable.\nY la clave identifica al que llama, no acota permisos: una clave abre todo lo publicado en el gateway. Los permisos por modelo son Entra ID.',
+          ),
+        },
+        {
+          id: 'gateway-limit',
+          layout: 'screenshot',
+          title: bi('The limit has a name, a window and a counter', 'El límite tiene nombre, ventana y contador'),
+          image: 'shots/aigateway-cost-limit.png',
+          url: 'ai.gateway.azure.com · Policies · Cost limit',
+          callouts: [
+            { x: 80, y: 20.5, title: bi('Trigger and answer', 'Disparo y respuesta'), text: bi('The budget is reached: 403. Not 429, which is a rate.', 'Se llega al presupuesto: 403. No 429, que es un ritmo.') },
+            { x: 33, y: 46.5, title: bi('Money and window', 'Dinero y ventana'), text: bi('Five dollars a day in the sample. The window is part of the policy.', 'Cinco dólares al día en el ejemplo. La ventana es parte de la política.') },
+            { x: 33, y: 53.5, title: bi('Counted by caller', 'Contado por llamante'), text: bi('Every team gets its own. The shared ceiling is the policy with no counter key.', 'Cada equipo tiene el suyo. El techo compartido es la política sin clave de contador.') },
+            { x: 45, y: 87, title: bi('Written exceptions', 'Excepciones escritas'), text: bi('A key can carry a bigger budget. Written, reviewed, in the repository.', 'Una clave puede llevar más presupuesto. Escrito, revisado, en el repositorio.') },
+          ],
+          note: bi(
+            'This is the policy from the previous slide, read back from the portal: same JSON, seen as a contract. Sample tenant, again.\nFour things to point at: the trigger and the status code, the amount and the window, what the counter is keyed on, and the overrides.\n403 and not 429 is the whole difference between a quota and a rate. 429 is try again in ten seconds; 403 here means this month is closed for that caller.\nThe portal also says out loud that concurrent requests can overshoot the budget: it is a fence, not an accountant. Same sentence as the code slide.\nOverrides are where a real platform rots: a team asks for more, someone grants it in the portal, and the exception lives nowhere. In our repo it is a line in a file, and it goes through a pull request.',
+            'Es la política de la diapositiva anterior, leída de vuelta en el portal: el mismo JSON, visto como contrato. Otra vez el tenant de ejemplo.\nCuatro cosas que señalar: el disparo y el código de estado, el importe y la ventana, sobre qué se cuenta, y las excepciones.\n403 y no 429 es toda la diferencia entre un cupo y un ritmo. 429 es vuelve en diez segundos; un 403 aquí significa que a ese llamante se le ha cerrado el mes.\nEl portal dice además en voz alta que las peticiones concurrentes pueden pasarse del presupuesto: es una valla, no un contable. La misma frase que en la diapositiva del código.\nLas excepciones son donde se pudre una plataforma de verdad: un equipo pide más, alguien se lo concede en el portal, y la excepción no vive en ningún sitio. En nuestro repo es una línea de un fichero, y pasa por una pull request.',
           ),
         },
       ],
@@ -1129,7 +1163,7 @@ export const talk: Talk = {
             { id: 'cat', icon: 'backstage', x: 3, y: 4, w: 46, h: 15, label: bi('Catalog', 'Catálogo'), sub: bi('who owns it?', '¿quién es dueño?'), tone: 'clay' },
             { id: 'repo', icon: 'github', x: 3, y: 41, w: 46, h: 15, label: bi('Repository', 'Repositorio'), sub: bi('which prompt, which eval?', '¿qué prompt, qué eval?') },
             { id: 'tr', icon: 'ai-foundry', x: 111, y: 4, w: 46, h: 15, label: bi('Foundry traces', 'Trazas de Foundry'), sub: bi('what happened?', '¿qué pasó?'), tone: 'sage' },
-            { id: 'gw', icon: 'apim', x: 111, y: 41, w: 46, h: 15, label: bi('Gateway', 'Gateway'), sub: bi('who spent what?', '¿quién gastó cuánto?'), tone: 'sky' },
+            { id: 'gw', icon: 'ai-gateway', x: 111, y: 41, w: 46, h: 15, label: bi('Gateway', 'Gateway'), sub: bi('who spent what?', '¿quién gastó cuánto?'), tone: 'sky' },
           ],
           edges: [
             { from: 'cat', to: 'r', tone: 'clay' },
