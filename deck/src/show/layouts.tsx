@@ -1486,7 +1486,7 @@ export function JourneyLayout({ slide, meta }: { slide: JourneySlide; meta: Slid
 
 export function AgendaLayout({ slide, meta }: { slide: AgendaSlide; meta: SlideMeta }) {
   const t = useBi()
-  // Seven items plus the chrome, the title and the lead: a tighter stagger keeps the reveal inside 0..1.
+  // Six items plus the chrome, the title and the lead: a tighter stagger keeps the reveal inside 0..1.
   const scope = useReveal(true, 0.05)
   return (
     <Frame scope={scope}>
@@ -1495,7 +1495,7 @@ export function AgendaLayout({ slide, meta }: { slide: AgendaSlide; meta: SlideM
         <Title>{t(slide.title)}</Title>
         <Lead text={slide.lead} />
       </div>
-      <ol className="agenda">
+      <ol className={`agenda ${slide.items.length === 6 ? 'agenda--six' : ''}`}>
         {slide.items.map((item, i) => (
           <li className={`agenda-item rv ${item.live ? 'agenda-item--live' : ''}`} key={item.title.en}>
             <span className="agenda-n">{pad(i + 1)}</span>

@@ -417,7 +417,6 @@ export const talk: Talk = {
             { title: bi('AI Gateway', 'AI Gateway'), text: bi('It has its own session. Here: who pays, and how much.', 'Tiene su propia sesión. Aquí: quién paga y cuánto.'), live: true },
             { title: bi('Foundry', 'Foundry'), text: bi('The resource governs, the projects develop.', 'El recurso gobierna, los proyectos desarrollan.') },
             { title: bi('Demos', 'Demos'), text: bi('Enabling an existing API, its counter and the gate.', 'Habilitar una API existente, su contador y el gate.'), live: true },
-            { title: bi('With ten teams', 'Con diez equipos'), text: bi('Lineage, updates and limits.', 'Linaje, actualizaciones y límites.') },
           ],
           note: bi(
             'Thirty seconds. Say which three parts are live, because that is the promise of the hour: three demos, no slides in between.\nTell them the deck is public and the repository too.\nAnd say out loud that the gateway has its own session: it sets the expectation that you will not repeat it.',
@@ -645,7 +644,7 @@ export const talk: Talk = {
           title: bi('Backstage', 'Backstage'),
           lead: bi('Where the team asks, and where we remember who owns what.', 'Donde el equipo pide, y donde recordamos quién es dueño de qué.'),
           icon: 'backstage',
-          note: bi('First piece. Three slides and then the catalog on screen.\nBackstage is CNCF Incubating, not graduated: someone in the room knows.', 'Primera pieza. Tres diapositivas y luego el catálogo en pantalla.\nBackstage es CNCF Incubating, no graduado: alguien en la sala lo sabe.'),
+          note: bi('First piece. The portal, the template and what happens when the template changes; then the live portal.\nBackstage is CNCF Incubating, not graduated: someone in the room knows.', 'Primera pieza. El portal, la plantilla y lo que pasa cuando la plantilla cambia; luego el portal en vivo.\nBackstage es CNCF Incubating, no graduado: alguien en la sala lo sabe.'),
         },
         {
           id: 'backstage-role',
@@ -758,6 +757,39 @@ export const talk: Talk = {
           note: bi(
             'This is the real file on GitHub, 116 lines. The four rules are the comment at the top: they are the design, written where the code is.\nIdempotent: re-running the template must not create a second project.\nFails closed: a repository without a project is a repo whose infra cannot deploy.\nNever returns a key.\nSetting a quota in two places is how you get two answers: the token limit belongs to the gateway policy.',
             'Este es el fichero real en GitHub, 116 líneas. Las cuatro reglas son el comentario de arriba: son el diseño, escrito donde está el código.\nIdempotente: relanzar la plantilla no debe crear un segundo proyecto.\nFalla cerrado: un repo sin proyecto es un repo cuya infra no puede desplegarse.\nNunca devuelve una clave.\nPoner una cuota en dos sitios es como se consiguen dos respuestas: el límite de tokens es de la política del gateway.',
+          ),
+        },
+        {
+          id: 'template-updates',
+          layout: 'story',
+          title: bi('When the template changes', 'Cuando cambia la plantilla'),
+          lead: bi('Ten teams already have a repo. Then the template gets an update.', 'Diez equipos ya tienen su repo. Y la plantilla recibe una actualización.'),
+          lanes: [
+            {
+              name: bi('Without\nmaintenance', 'Sin\nmantenimiento'),
+              pace: 'slow',
+              steps: [
+                { label: bi('Template v2 is published', 'Se publica la plantilla v2') },
+                { label: bi('Old repos do not know', 'Los repos viejos no se enteran'), wait: true },
+                { label: bi('Each team drifts', 'Cada equipo diverge'), wait: true },
+                { label: bi('Nobody knows which version runs', 'Nadie sabe qué versión corre'), wait: true },
+              ],
+              result: bi('Ten copies, ten rules', 'Diez copias, diez reglas'),
+            },
+            {
+              name: bi('Versioned\ntemplate', 'Plantilla\nversionada'),
+              pace: 'fast',
+              steps: [
+                { label: bi('Template v2 is published', 'Se publica la plantilla v2') },
+                { label: bi('A PR opens in each repo', 'Se abre una PR en cada repo') },
+                { label: bi('The gate checks it', 'El gate la comprueba') },
+              ],
+              result: bi('One rule, ten repos', 'Una regla, diez repos'),
+            },
+          ],
+          note: bi(
+            'The hard part nobody demos: a template that generates twenty repos and cannot update them is copy-paste with extra steps.\nOptions, in increasing effort: re-run the template with a diff comment, a Renovate-style bot that opens PRs, or a shared package the repos consume. Pick one before the tenth team.\nNone of this is built in the repository: it is the next step, and the slide says so.\nAlso with ten teams: the template that enables an existing repo with a pull request instead of creating a reference one, close the bypass with Azure Policy, move a project from dev to pro, retire a model from the catalog.',
+            'Lo difícil que nadie enseña: una plantilla que genera veinte repos y no puede actualizarlos es copiar y pegar con pasos extra.\nOpciones, de menos a más esfuerzo: relanzar la plantilla con un comentario de diff, un bot tipo Renovate que abre PR, o un paquete compartido que consumen los repos. Elige una antes del décimo equipo.\nNada de esto está construido en el repositorio: es el siguiente paso, y la diapositiva lo dice.\nTambién con diez equipos: la plantilla que habilita un repo existente con una pull request en vez de crear uno de referencia, cerrar el bypass con Azure Policy, mover un proyecto de dev a pro, retirar un modelo del catálogo.',
           ),
         },
       ],
@@ -1142,97 +1174,9 @@ export const talk: Talk = {
       ],
     },
     {
-      id: 'after',
-      title: bi('With ten teams', 'Con diez equipos'),
+      id: 'close',
+      title: bi('Closing', 'Cierre'),
       slides: [
-        {
-          id: 'after-section',
-          layout: 'section',
-          number: '07',
-          title: bi('With ten teams', 'Con diez equipos'),
-          lead: bi('Lineage, updates and limits.', 'Linaje, actualizaciones y límites.'),
-          note: bi('Section seven. What happens after the demo, when there are ten teams.', 'Sección siete. Lo que pasa después de la demo, cuando hay diez equipos.'),
-        },
-        {
-          id: 'lineage',
-          layout: 'diagram',
-          title: bi('Lineage is traceability', 'Linaje es trazabilidad'),
-          lead: bi('Behind every result: team, model, change, request.', 'Detrás de cada resultado: equipo, modelo, cambio, petición.'),
-          nodes: [
-            { id: 'r', x: 62, y: 4, w: 36, h: 52, label: bi('A result', 'Un resultado'), sub: bi('in production', 'en producción'), tone: 'clay' },
-            { id: 'cat', icon: 'backstage', x: 3, y: 4, w: 46, h: 15, label: bi('Catalog', 'Catálogo'), sub: bi('who owns it?', '¿quién es dueño?'), tone: 'clay' },
-            { id: 'repo', icon: 'github', x: 3, y: 41, w: 46, h: 15, label: bi('Repository', 'Repositorio'), sub: bi('which prompt, which eval?', '¿qué prompt, qué eval?') },
-            { id: 'tr', icon: 'ai-foundry', x: 111, y: 4, w: 46, h: 15, label: bi('Foundry traces', 'Trazas de Foundry'), sub: bi('what happened?', '¿qué pasó?'), tone: 'sage' },
-            { id: 'gw', icon: 'ai-gateway', x: 111, y: 41, w: 46, h: 15, label: bi('Gateway', 'Gateway'), sub: bi('who spent what?', '¿quién gastó cuánto?'), tone: 'sky' },
-          ],
-          edges: [
-            { from: 'cat', to: 'r', tone: 'clay' },
-            { from: 'repo', to: 'r' },
-            { from: 'tr', to: 'r', tone: 'sage' },
-            { from: 'gw', to: 'r', tone: 'sky' },
-          ],
-          caption: bi('Not data lineage. Traceability: team, model, change and request.', 'No es linaje de datos. Es trazabilidad: equipo, modelo, cambio y petición.'),
-          note: bi(
-            'Say clearly: this is not data lineage, it is traceability. If someone asks about data lineage, that is another conversation.\nTwo questions, two places: why is this answer wrong (traces), how much does team X spend (gateway).\nOne dashboard for both is a dashboard nobody uses.\nThe gateway adds the team as a header so traces and cost can be joined.',
-            'Di claro: esto no es linaje de datos, es trazabilidad. Si preguntan por linaje de datos, es otra conversación.\nDos preguntas, dos sitios: por qué esta respuesta es mala (trazas), cuánto gasta el equipo X (gateway).\nUn dashboard para las dos es un dashboard que nadie usa.\nEl gateway añade el equipo como cabecera para poder cruzar trazas y coste.',
-          ),
-        },
-        {
-          id: 'after',
-          layout: 'story',
-          title: bi('When the template changes', 'Cuando cambia la plantilla'),
-          lead: bi('Ten teams already have a repo. Then the template gets an update.', 'Diez equipos ya tienen su repo. Y la plantilla recibe una actualización.'),
-          lanes: [
-            {
-              name: bi('Without\nmaintenance', 'Sin\nmantenimiento'),
-              pace: 'slow',
-              steps: [
-                { label: bi('Template v2 is published', 'Se publica la plantilla v2') },
-                { label: bi('Old repos do not know', 'Los repos viejos no se enteran'), wait: true },
-                { label: bi('Each team drifts', 'Cada equipo diverge'), wait: true },
-                { label: bi('Nobody knows which version runs', 'Nadie sabe qué versión corre'), wait: true },
-              ],
-              result: bi('Ten copies, ten rules', 'Diez copias, diez reglas'),
-            },
-            {
-              name: bi('Versioned\ntemplate', 'Plantilla\nversionada'),
-              pace: 'fast',
-              steps: [
-                { label: bi('Template v2 is published', 'Se publica la plantilla v2') },
-                { label: bi('A PR opens in each repo', 'Se abre una PR en cada repo') },
-                { label: bi('The gate checks it', 'El gate la comprueba') },
-              ],
-              result: bi('One rule, ten repos', 'Una regla, diez repos'),
-            },
-          ],
-          note: bi(
-            'The hard part nobody demos: a template that generates twenty repos and cannot update them is copy-paste with extra steps.\nOptions, in increasing effort: re-run the template with a diff comment, a Renovate-style bot that opens PRs, or a shared package the repos consume. Pick one before the tenth team.\nNone of this is built in the repository: it is the next step, and the slide says so.\nAlso with ten teams: the template that enables an existing repo with a pull request instead of creating a reference one, close the bypass with Azure Policy, move a project from dev to pro, retire a model from the catalog.',
-            'Lo difícil que nadie enseña: una plantilla que genera veinte repos y no puede actualizarlos es copiar y pegar con pasos extra.\nOpciones, de menos a más esfuerzo: relanzar la plantilla con un comentario de diff, un bot tipo Renovate que abre PR, o un paquete compartido que consumen los repos. Elige una antes del décimo equipo.\nNada de esto está construido en el repositorio: es el siguiente paso, y la diapositiva lo dice.\nTambién con diez equipos: la plantilla que habilita un repo existente con una pull request en vez de crear uno de referencia, cerrar el bypass con Azure Policy, mover un proyecto de dev a pro, retirar un modelo del catálogo.',
-          ),
-        },
-        {
-          id: 'limits',
-          layout: 'code',
-          title: bi('A renamed field passes the gate', 'Un campo renombrado pasa el gate'),
-          lead: bi('due became deadline. Whoever reads due loses every date. The gate is green.', 'due pasó a ser deadline. Quien lee due pierde todas las fechas. El gate está en verde.'),
-          code: {
-            title: bi('main, with the fixtures edited · exit 0', 'main, con los fixtures editados · exit 0'),
-            lines: [
-              '$ sed -i \'s/\\"due\\"/\\"deadline\\"/g\' evals/fixtures/*.json',
-              '$ make demo',
-              'schema_valid           1.000   >= 1.00   PASS',
-              'decisions_recall       0.925   >= 0.80   PASS',
-              'owner_accuracy         0.975   >= 0.75   PASS',
-              'invented_owners            0   <= 0      PASS',
-              'GATE: PASS',
-            ],
-            highlight: [0, 2, 6],
-          },
-          note: bi(
-            'A real run: in a copy of the repo, "due" was renamed to "deadline" in every recorded response. The gate stays green.\nThe escaped quotes are not cosmetic: without them sed matches nothing, the field keeps its name, and the green means nothing. Count the substitutions before you trust the run.\nWhy the gate does not notice: schema_valid checks that the required fields are there and well formed. due is optional, so a missing one is valid. It checks shape, not meaning.\nDetecting this needs a consumer contract test: a different file and a different conversation.\nAlso say: decisions_recall is fuzzy matching, and the fixtures in the repo are synthetic. Your gate is exactly as good as your dataset.',
-            'Una ejecución real: en una copia del repo se renombró "due" a "deadline" en todas las respuestas grabadas. El gate sigue en verde.\nLas comillas escapadas no son cosméticas: sin ellas sed no sustituye nada, el campo conserva su nombre y el verde no significa nada. Cuenta las sustituciones antes de fiarte del run.\nPor qué el gate no se entera: schema_valid comprueba que los campos obligatorios estén y estén bien formados. due es opcional, así que si falta es válido. Comprueba forma, no significado.\nDetectarlo exige un test de contrato del consumidor: otro fichero y otra conversación.\nAñade: decisions_recall es coincidencia aproximada y los fixtures del repo son sintéticos. Tu gate es tan bueno como tu dataset.',
-          ),
-        },
         {
           id: 'closing',
           layout: 'closing',
