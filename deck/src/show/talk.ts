@@ -285,10 +285,13 @@ export const talk: Talk = {
           layout: 'pilot',
           kicker: bi('The pilot', 'El piloto'),
           title: bi('First, one app', 'Primero, una app'),
-          lead: bi('One team, one app, one afternoon. It worked.', 'Un equipo, una app, una tarde. Funcionó.'),
+          lead: bi(
+            'An app that summarizes meetings and extracts decisions. One team, one afternoon.',
+            'Una app que resume reuniones y saca decisiones. Un equipo, una tarde.',
+          ),
           app: {
-            name: bi('Minutes', 'Actas'),
-            team: bi('The minutes team', 'Equipo de actas'),
+            name: bi('Meetings', 'Reuniones'),
+            team: bi('Summary + decisions', 'Resumen + decisiones'),
           },
           steps: [
             bi('repo', 'repo'),
@@ -329,7 +332,7 @@ export const talk: Talk = {
             'No con una estrategia. Con un equipo que resuelve algo en una tarde.',
           ),
           cards: [
-            { label: bi('Minutes', 'Actas'), tag: bi('1 key', '1 clave') },
+            { label: bi('Meetings', 'Reuniones'), tag: bi('1 key', '1 clave') },
             { label: bi('Sales', 'Ventas'), tag: bi('own key', 'clave propia') },
             { label: bi('HR', 'RRHH'), tag: bi('20k quota', 'cuota 20k') },
             { label: bi('Legal', 'Legal'), tag: bi('prompt v1', 'prompt v1') },
@@ -924,7 +927,7 @@ export const talk: Talk = {
             title: bi('What the team has', 'Lo que el equipo ya tiene'),
             items: [
               bi('An API in production, with its repo and its owner', 'Una API en producción, con su repo y su dueño'),
-              bi('Endpoints that return minutes and actions', 'Endpoints que devuelven actas y acciones'),
+              bi('Endpoints that return meetings and decisions', 'Endpoints que devuelven reuniones y decisiones'),
               bi('A 501 where the AI should be', 'Un 501 donde debería estar la IA'),
             ],
           },
@@ -954,8 +957,8 @@ export const talk: Talk = {
             {
               where: 'Terminal',
               text: bi(
-                'The API today: /minutes returns the transcript, /decisions returns 501. A direct call has no endpoint and no key',
-                'La API hoy: /minutes devuelve el acta, /decisions devuelve 501. La llamada directa no tiene endpoint ni clave',
+                'The API today: /meetings returns the transcript, /decisions returns 501. A direct call has no endpoint and no key',
+                'La API hoy: /meetings devuelve la transcripción, /decisions devuelve 501. La llamada directa no tiene endpoint ni clave',
               ),
             },
             {
