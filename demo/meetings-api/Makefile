@@ -1,4 +1,4 @@
-.PHONY: install run test example
+.PHONY: install run test example demo2
 
 install:
 	python3 -m venv .venv
@@ -13,3 +13,6 @@ test:
 
 example:
 	./examples.sh
+
+demo2:
+	./scripts/demo-2.sh
