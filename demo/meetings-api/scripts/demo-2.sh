@@ -20,13 +20,32 @@ if [ -f .env ]; then
 fi
 
 URL="${AI_GATEWAY_URL:?AI_GATEWAY_URL is not set}"
-KEY_A="${KEY_A:-${AI_GATEWAY_KEY:-}}"
+KEY_A="${KEY_A:-}"
 KEY_B="${KEY_B:-}"
 TOKENS="${TOKENS:-5000}"
 MODEL="${AI_GATEWAY_MODEL:-chat}"
 
+vault_secret() {
+  local name="$1"
+  local args=(--vault-name "$KEYVAULT_NAME" --name "$name" --query value -o tsv)
+  if [ -n "${KEYVAULT_SUBSCRIPTION:-}" ]; then
+    args+=(--subscription "$KEYVAULT_SUBSCRIPTION")
+  fi
+  az keyvault secret show "${args[@]}"
+}
+
+if [ -z "$KEY_A" ] && [ -n "${KEYVAULT_NAME:-}" ] && [ -n "${KEY_A_SECRET:-}" ]; then
+  KEY_A=$(vault_secret "$KEY_A_SECRET")
+fi
+if [ -z "$KEY_B" ] && [ -n "${KEYVAULT_NAME:-}" ] && [ -n "${KEY_B_SECRET:-}" ]; then
+  KEY_B=$(vault_secret "$KEY_B_SECRET")
+fi
+if [ -z "$KEY_A" ]; then
+  KEY_A="${AI_GATEWAY_KEY:-}"
+fi
+
 if [ -z "$KEY_A" ] || [ -z "$KEY_B" ]; then
-  echo "Set KEY_A and KEY_B. KEY_A defaults to AI_GATEWAY_KEY from .env."
+  echo "Set KEY_A/KEY_B or KEYVAULT_NAME + KEY_A_SECRET/KEY_B_SECRET in .env."
   exit 1
 fi
 
