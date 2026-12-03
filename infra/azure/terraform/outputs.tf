@@ -69,3 +69,18 @@ output "keyvault_url" {
   description = "Value for the Backstage backend KEYVAULT_URL environment variable."
   value       = azurerm_key_vault.platform.vault_uri
 }
+
+output "app_insights_name" {
+  description = "Application Insights connected to the gateway Monitoring page."
+  value       = azurerm_application_insights.platform.name
+}
+
+output "app_insights_id" {
+  description = "Application Insights resource ID."
+  value       = azurerm_application_insights.platform.id
+}
+
+output "log_analytics_name" {
+  description = "Log Analytics workspace behind Application Insights."
+  value       = azurerm_log_analytics_workspace.platform.name
+}
