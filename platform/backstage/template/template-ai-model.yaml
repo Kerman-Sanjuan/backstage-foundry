@@ -1,0 +1,126 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: ai-model
+  title: Publish a model for the platform
+  description: |
+    Publishes capacity once: the deployment in Foundry, the alias in the AI Gateway and the
+    route that makes it callable. Every project then consumes that alias with its own key.
+    A project never creates capacity; it points at it.
+  tags:
+    - ai
+    - platform
+spec:
+  owner: platform
+  type: ai-model
+
+  # Seven fields, and every one of them is a decision that somebody would otherwise take by
+  # hand in the portal at 6pm on a Friday. The approved list lives in this repository, in a
+  # pull request, not in a form field: the form executes the list, it does not invent it.
+  parameters:
+    - title: The model
+      required: [alias, model, sku, tpm, endpoint]
+      properties:
+        alias:
+          title: Alias
+          type: string
+          description: >-
+            One name, three resources: the Foundry deployment, the gateway model and the alias
+            the projects call. Stable on purpose - if it changes, the projects change.
+          pattern: '^[a-z][a-z0-9-]{2,30}$'
+          ui:autofocus: true
+        model:
+          title: Approved model
+          type: string
+          description: 'The list the platform approved. Not free-hand: this decides cost and compliance.'
+          enum:
+            - gpt-4o-mini
+            - gpt-4o
+            - o4-mini
+            - text-embedding-3-small
+          enumNames:
+            - GPT-4o mini (cheap, default)
+            - GPT-4o (general purpose)
+            - o4-mini (reasoning)
+            - text-embedding-3-small (embeddings)
+        version:
+          title: Version
+          type: string
+          description: >-
+            Leave it empty to take the current version from the region's catalog. Written down
+            here only when a project needs a pinned version.
+        sku:
+          title: SKU
+          type: string
+          default: DataZoneStandard
+          enum:
+            - DataZoneStandard
+            - GlobalStandard
+          enumNames:
+            - DataZoneStandard (data stays in the geography, cheaper)
+            - GlobalStandard (global routing, check availability by region)
+        tpm:
+          title: Tokens per minute
+          type: integer
+          description: 'The ceiling for everybody. Capacity is this divided by 1,000, rounded up.'
+          default: 20000
+          minimum: 1000
+          maximum: 200000
+        endpoint:
+          title: Endpoint
+          type: string
+          default: chat
+          enum:
+            - chat
+            - embeddings
+          enumNames:
+            - Chat completions
+            - Embeddings
+          description: >-
+            They do not share a route: the gateway maps each one to its own path. An embeddings
+            model is not served on the chat route.
+
+    - title: Ownership
+      required: [owner]
+      properties:
+        owner:
+          title: Owning team
+          type: string
+          description: 'Who answers for the spend. It travels to the deployment and to the gateway entry.'
+          ui:field: OwnerPicker
+          ui:options:
+            catalogFilter:
+              kind: Group
+
+  steps:
+    # One action, three writes: deployment, gateway model, alias. There is no official
+    # Foundry action in Backstage, so this one is the platform team's, and it is the only
+    # place in the flow that touches the AI control plane.
+    - id: publish
+      name: Publish the model
+      action: ai:publish-model
+      input:
+        alias: ${{ parameters.alias }}
+        model: ${{ parameters.model }}
+        version: ${{ parameters.version }}
+        sku: ${{ parameters.sku }}
+        tpm: ${{ parameters.tpm }}
+        endpoint: ${{ parameters.endpoint }}
+        owner: ${{ parameters.owner }}
+
+  output:
+    links:
+      - title: The alias, ready to call
+        url: ${{ steps.publish.output.aliasUrl }}
+    text:
+      - title: What exists now
+        content: |
+          Deployment **${{ steps.publish.output.deployment }}** in Foundry:
+          `${{ steps.publish.output.model }}` ${{ steps.publish.output.version }},
+          capacity ${{ steps.publish.output.capacity }}k TPM.
+
+          The gateway serves it as **${{ steps.publish.output.alias }}** at
+          ${{ steps.publish.output.aliasUrl }}.
+
+          A project consumes it with the key its own form gave it. The key identifies the
+          caller, not the endpoint: it opens every alias published here.

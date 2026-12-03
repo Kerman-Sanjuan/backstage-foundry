@@ -255,8 +255,8 @@ export const talk: Talk = {
           ],
           site: 'www.azurecloudlab.net',
           note: bi(
-            'Who I am in ten seconds. Thank the organisers: Azure Cloud Lab and Sevilla DotNet.\nThere are few slides today: two demos in Azure and one repository.\nThe talk is at 17:00 on 4 December. The time zone strip is the window of the whole event day, as on the event banner: check the local time of your session before you say it aloud.\nYour session: 10:00 in Mexico City, 11:00 in Lima, 13:00 in Buenos Aires and Santiago.',
-            'Quién soy en diez segundos. Da las gracias a la organización: Azure Cloud Lab y Sevilla DotNet.\nHoy hay pocas diapositivas: dos demos en Azure y un repositorio.\nLa charla es el 4 de diciembre a las 17:00. La franja de husos horarios es la ventana de todo el día del evento, como en el banner: comprueba la hora local de tu sesión antes de decirla en voz alta.\nTu sesión: 10:00 en Ciudad de México, 11:00 en Lima, 13:00 en Buenos Aires y Santiago.',
+            'Who I am in ten seconds. Thank the organisers: Azure Cloud Lab and Sevilla DotNet.\nThere are few slides today: three demos in Azure and one repository.\nThe talk is at 17:00 on 4 December. The time zone strip is the window of the whole event day, as on the event banner: check the local time of your session before you say it aloud.\nYour session: 10:00 in Mexico City, 11:00 in Lima, 13:00 in Buenos Aires and Santiago.',
+            'Quién soy en diez segundos. Da las gracias a la organización: Azure Cloud Lab y Sevilla DotNet.\nHoy hay pocas diapositivas: tres demos en Azure y un repositorio.\nLa charla es el 4 de diciembre a las 17:00. La franja de husos horarios es la ventana de todo el día del evento, como en el banner: comprueba la hora local de tu sesión antes de decirla en voz alta.\nTu sesión: 10:00 en Ciudad de México, 11:00 en Lima, 13:00 en Buenos Aires y Santiago.',
           ),
         },
         {
@@ -276,8 +276,8 @@ export const talk: Talk = {
             { label: bi('LinkedIn', 'LinkedIn'), value: 'linkedin.com/in/kerman-sanjuan' },
           ],
           note: bi(
-            'Ten seconds, not a CV. The content comes from k3rman.com/about: check it still says the same before presenting.\nThe one sentence that matters: I design platforms, and I am the one who has to live with them six months later.\nThen move on: today there are two demos.',
-            'Diez segundos, no un currículum. El contenido sale de k3rman.com/about: comprueba que sigue igual antes de presentar.\nLa frase que importa: diseño plataformas y soy quien tiene que convivir con ellas seis meses después.\nSigue: hoy hay dos demos.',
+            'Ten seconds, not a CV. The content comes from k3rman.com/about: check it still says the same before presenting.\nThe one sentence that matters: I design platforms, and I am the one who has to live with them six months later.\nThen move on: today there are three demos.',
+            'Diez segundos, no un currículum. El contenido sale de k3rman.com/about: comprueba que sigue igual antes de presentar.\nLa frase que importa: diseño plataformas y soy quien tiene que convivir con ellas seis meses después.\nSigue: hoy hay tres demos.',
           ),
         },
         {
@@ -412,15 +412,15 @@ export const talk: Talk = {
           ),
           items: [
             { title: bi('The problem', 'El problema'), text: bi('A team asks for AI, with and without a platform.', 'Un equipo pide IA, con y sin plataforma.') },
-            { title: bi('The map', 'El mapa'), text: bi('Three pieces, two flows, one form.', 'Tres piezas, dos flujos, un formulario.') },
+            { title: bi('The map', 'El mapa'), text: bi('Three pieces, two flows, two forms.', 'Tres piezas, dos flujos, dos formularios.') },
             { title: bi('Backstage', 'Backstage'), text: bi('Where the team asks, and the catalog remembers.', 'Donde el equipo pide, y el catálogo recuerda.'), live: true },
             { title: bi('AI Gateway', 'AI Gateway'), text: bi('It has its own session. Here: who pays, and how much.', 'Tiene su propia sesión. Aquí: quién paga y cuánto.'), live: true },
             { title: bi('Foundry', 'Foundry'), text: bi('The resource governs, the projects develop.', 'El recurso gobierna, los proyectos desarrollan.') },
-            { title: bi('Demos', 'Demos'), text: bi('Enabling an existing API, and the gate.', 'Habilitar una API existente, y el gate.'), live: true },
+            { title: bi('Demos', 'Demos'), text: bi('Enabling an API, publishing a model, and the gate.', 'Habilitar una API, publicar un modelo, y el gate.'), live: true },
           ],
           note: bi(
-            'Thirty seconds. Say which parts are live, because that is the promise of the hour: two demos, no slides in between.\nTell them the deck is public and the repository too.\nAnd say out loud that the gateway has its own session: it sets the expectation that you will not repeat it.',
-            'Treinta segundos. Di cuáles de las siete partes son en vivo, porque esa es la promesa de la hora: dos demos, sin diapositivas en medio.\nDi que la presentación es pública, y el repositorio también.\nY di en voz alta que el gateway tiene su propia sesión: eso fija la expectativa de que no lo vas a repetir.',
+            'Thirty seconds. Say which parts are live, because that is the promise of the hour: three demos, no slides in between.\nTell them the deck is public and the repository too.\nAnd say out loud that the gateway has its own session: it sets the expectation that you will not repeat it.',
+            'Treinta segundos. Di cuáles de las siete partes son en vivo, porque esa es la promesa de la hora: tres demos, sin diapositivas en medio.\nDi que la presentación es pública, y el repositorio también.\nY di en voz alta que el gateway tiene su propia sesión: eso fija la expectativa de que no lo vas a repetir.',
           ),
         },
       ],
@@ -1026,6 +1026,60 @@ export const talk: Talk = {
           ),
         },
         {
+          id: 'demo-2-model',
+          layout: 'demo',
+          title: bi('Demo 2: publishing capacity', 'Demo 2: publicar capacidad'),
+          lead: bi(
+            'The same API now needs to search its transcripts. Embeddings, and no ticket.',
+            'La misma API ahora necesita buscar en las transcripciones. Embeddings, y sin ticket.',
+          ),
+          stops: [
+            {
+              where: 'Backstage',
+              text: bi(
+                'Create, then "Publish a model for the platform"',
+                'Create y luego "Publish a model for the platform"',
+              ),
+            },
+            {
+              where: 'Backstage',
+              text: bi(
+                'Alias, model, endpoint: embeddings. 20k, and run it',
+                'Alias, modelo, endpoint: embeddings. 20k, y lanzarlo',
+              ),
+            },
+            {
+              where: 'Azure',
+              text: bi(
+                'Foundry: the deployment with capacity 20, and no Terraform',
+                'Foundry: el deployment con capacidad 20, y sin Terraform',
+              ),
+            },
+            {
+              where: 'Azure',
+              text: bi(
+                'AI Gateway: the alias, and the URL it generated',
+                'AI Gateway: el alias y la URL que ha generado',
+              ),
+            },
+            {
+              where: 'Terminal',
+              text: bi(
+                'Call it with the key from demo 1: 200, and a vector comes back',
+                'Llamarlo con la clave de la demo 1: 200, y devuelve un vector',
+              ),
+            },
+          ],
+          fallback: bi(
+            'If the deployment drags: say the rule (capacity = ceil(tpm/1000)) and move on. Demo 3 does not depend on this.',
+            'Si el deployment se alarga: di la regla (capacidad = ceil(tpm/1000)) y sigue. La demo 3 no depende de esto.',
+          ),
+          note: bi(
+            'The second form, and the one that answers the question somebody always asks: and when the use case needs a model nobody published? Demo 1 gives a team its place; this one gives the platform its capacity. Say the rule out loud: a project consumes capacity, it never creates it. Capacity is published once, with a name, a version and a ceiling, and then any number of projects point at it.\nLab state, 3 December: measured end to end through this form, not with a script. The deployment comes back Succeeded in about ten seconds, the alias answers 200 with a vector, a second run is a no-op that finishes in two, and the same alias with another model fails closed with a sentence instead of a half-published entry.\nThe trap that would have cost the demo: the gateway sends deployment.modelName to the backend as the deployment path. Put the model family there (text-embedding-3-small) and the call answers 404 DeploymentNotFound even though the deployment is Succeeded. The alias, the deployment and that field are one name.\nThe tension, said out loud because somebody will ask: a form that creates deployments is a small control plane. It only stays a form while the approved list, the SKU and the ceiling live in the template file and arrive in a pull request. The day that list exists only in a form field, the rule stops being versioned.\nDo not promise capacity per project: the deployment capacity is the total for everybody, and the gateway policy shares it per key. Today the gateway ceiling is a safety net, not a quota.\nIf we are behind: this is the demo that goes, before the gate. It needs the environment up and a warm portal.',
+            'El segundo formulario, y el que responde a la pregunta que alguien hace siempre: ¿y cuando el caso de uso necesita un modelo que nadie ha publicado? La demo 1 le da al equipo su sitio; esta le da a la plataforma su capacidad. Di la regla en voz alta: un proyecto consume capacidad, nunca la crea. La capacidad se publica una vez, con un nombre, una versión y un techo, y después cualquier número de proyectos apunta a ella.\nEstado del laboratorio, 3 de diciembre: medido de punta a punta con este formulario, no con un script. El deployment vuelve Succeeded en unos diez segundos, el alias contesta 200 con un vector, una segunda ejecución no hace nada y tarda dos segundos, y el mismo alias con otro modelo falla cerrado con una frase en vez de dejar media publicación.\nLa trampa que se habría llevado la demo: el gateway manda deployment.modelName al backend como ruta del deployment. Si ahí va la familia del modelo (text-embedding-3-small), la llamada devuelve 404 DeploymentNotFound aunque el deployment esté Succeeded. El alias, el deployment y ese campo son un solo nombre.\nLa tensión, dicha en voz alta porque alguien la va a preguntar: un formulario que crea deployments es un pequeño control plane. Solo sigue siendo un formulario mientras la lista aprobada, el SKU y el techo vivan en el fichero de la plantilla y lleguen en una pull request. El día que esa lista exista solo en un campo del formulario, la regla deja de estar versionada.\nNo prometas cuota por proyecto: la capacidad del deployment es el total de todos, y la política del gateway la reparte por clave. Hoy el techo del gateway es una red de seguridad, no una cuota.\nSi vamos tarde: esta es la demo que se cae, antes que el gate. Necesita el entorno arriba y el portal caliente.',
+          ),
+        },
+        {
           id: 'gate',
           layout: 'code',
           title: bi('The gate fits in eight lines', 'El gate cabe en ocho líneas'),
@@ -1090,9 +1144,9 @@ export const talk: Talk = {
           ),
         },
         {
-          id: 'demo-2',
+          id: 'demo-3',
           layout: 'demo',
-          title: bi('Demo 2: a pull request that cannot merge', 'Demo 2: una pull request que no puede mergearse'),
+          title: bi('Demo 3: a pull request that cannot merge', 'Demo 3: una pull request que no puede mergearse'),
           lead: bi('A check that warns is not a check. It is a comment with better formatting.', 'Un check que avisa no es un check. Es un comentario con mejor formato.'),
           stops: [
             { where: 'GitHub', text: bi('The open pull request, with the red check', 'La pull request abierta, con el check en rojo') },
@@ -1114,7 +1168,7 @@ export const talk: Talk = {
         {
           id: 'closing',
           layout: 'closing',
-          title: bi('A form, a gateway and a gate', 'Un formulario, un gateway y un gate'),
+          title: bi('Two forms, a gateway and a gate', 'Dos formularios, un gateway y un gate'),
           lead: bi(
             'Scalable through a form, governed by a gateway and a gate. Everything else is a decision someone should have written down.',
             'Escalable con un formulario, gobernada con un gateway y un gate. Todo lo demás es una decisión que alguien debería haber dejado escrita.',
