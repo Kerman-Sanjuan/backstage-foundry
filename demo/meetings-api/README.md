@@ -72,13 +72,11 @@ az rest --method post \
 
 ## Demo 2: the counter
 
-The same gateway, two keys, one ceiling. Put this in `.env`:
+The same gateway, two keys, one ceiling. Paste both in `.env`:
 
 ```dotenv
-KEYVAULT_SUBSCRIPTION=<subscription-id>
-KEYVAULT_NAME=kv-ksm-aigw-we-01
-KEY_A_SECRET=aigateway-team-b
-KEY_B_SECRET=aigateway-team-c
+KEY_A=<team A key>
+KEY_B=<team B key>
 ```
 
 Then:
@@ -87,11 +85,10 @@ Then:
 make demo2
 ```
 
-The script reads `KEY_A` from `KEY_A_SECRET` (falling back to `AI_GATEWAY_KEY`), and `KEY_B`
-from `KEY_B_SECRET`, using your `az` login. No exports and no keys in the shell. It sends
-~5,000-token requests with `KEY_A` until the 20,000 tokens/minute ceiling bites, prints the
-`429` and its `Retry-After`, then calls with `KEY_B` in the same minute and prints `200`.
-Keys and values are never printed.
+The script reads `KEY_A` and `KEY_B` from the file. It never calls Azure. If `KEY_A` is
+empty, it falls back to `AI_GATEWAY_KEY`. It sends ~5,000-token requests with `KEY_A` until
+the 20,000 tokens/minute ceiling bites, prints the `429` and its `Retry-After`, then calls
+with `KEY_B` in the same minute and prints `200`. Keys and values are never printed.
 
 If the first request is already `429`, the key is hot from an earlier test. Wait 60 seconds
 and run it again; the counter is a one-minute window.
