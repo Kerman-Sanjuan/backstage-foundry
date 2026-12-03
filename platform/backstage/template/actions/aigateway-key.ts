@@ -12,10 +12,10 @@
  *    re-running the template does not mint a second key.
  *  - Fails closed. No key, no repository: a team without a counter is a team that spends
  *    without attribution.
- *  - Never returns the key. The value is written to the platform's vault by whoever holds
- *    it and the action returns only the key name. The key is gateway-wide (it identifies
- *    the caller, it does not scope permissions), which is why it is treated as a secret and
- *    not as a config value.
+ *  - Never returns the key. The next step, `keyvault:ensure-secret`, reads it and writes it
+ *    to Key Vault; this action returns only the key name. The key is gateway-wide (it
+ *    identifies the caller, it does not scope permissions), which is why it is treated as a
+ *    secret and not as a config value.
  *
  * Not applied anywhere in this repository (no Azure subscription). The documented surface
  * for this operation is the CLI extension, in preview:

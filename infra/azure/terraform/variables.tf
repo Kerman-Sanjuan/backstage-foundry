@@ -120,3 +120,15 @@ variable "teams" {
   type        = list(string)
   default     = ["team-a", "team-b"]
 }
+
+variable "keyvault_writer_principal_ids" {
+  description = "Object IDs that may write secrets. The Backstage identity that runs keyvault:ensure-secret needs Key Vault Secrets Officer."
+  type        = list(string)
+  default     = []
+}
+
+variable "keyvault_reader_principal_ids" {
+  description = "Object IDs that may read secrets: the team group that opens the portal and pastes the key. Key Vault Secrets User."
+  type        = list(string)
+  default     = []
+}

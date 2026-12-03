@@ -59,3 +59,13 @@ output "limits" {
     cost_shared_usd_month          = var.shared_cost_ceiling_usd
   }
 }
+
+output "keyvault_name" {
+  description = "Key Vault where the template leaves aigateway-<project>."
+  value       = azurerm_key_vault.platform.name
+}
+
+output "keyvault_url" {
+  description = "Value for the Backstage backend KEYVAULT_URL environment variable."
+  value       = azurerm_key_vault.platform.vault_uri
+}

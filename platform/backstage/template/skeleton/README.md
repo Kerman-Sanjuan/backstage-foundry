@@ -33,3 +33,9 @@ repository variables.
 
 Authentication is federated OIDC. There is no API key in this repository, and adding one
 would be a regression.
+
+## Where the gateway key is
+
+The template leaves the key in Key Vault as `aigateway-{{ values.name }}`. The template
+output links to the secret. Read it with your team identity and keep it out of this
+repository.

@@ -53,6 +53,14 @@ on:
         description: "Days until the gateway keys expire on their own"
         type: string
         default: "7"
+      keyvault_writer_principal_ids:
+        description: "JSON array of object IDs that may write Key Vault secrets (Backstage identity)."
+        type: string
+        default: '["a51700e2-dc48-461b-adc3-418de18f9586"]'
+      keyvault_reader_principal_ids:
+        description: "JSON array of object IDs that may read Key Vault secrets (team group)."
+        type: string
+        default: "[]"
 
 permissions:
   contents: read
@@ -79,6 +87,8 @@ env:
   TF_VAR_model_name: ${{ inputs.model }}
   TF_VAR_model_capacity: ${{ inputs.tpm_capacity }}
   TF_VAR_alert_email: ${{ inputs.alert_email }}
+  TF_VAR_keyvault_writer_principal_ids: ${{ inputs.keyvault_writer_principal_ids }}
+  TF_VAR_keyvault_reader_principal_ids: ${{ inputs.keyvault_reader_principal_ids }}
   RG: ${{ inputs.resource_group }}
   GW: gw-${{ inputs.suffix }}
   # Same rule that produced sttfksmacledawe01 for the EDA talk: sttf + the group name
@@ -294,6 +304,7 @@ jobs:
             echo "| gateway | \`$(terraform output -raw gateway_hostname)\` |"
             echo "| alias URL | \`$(terraform output -raw alias_url)\` |"
             echo "| model | \`$(terraform output -raw model)\` |"
+            echo "| key vault | \`$(terraform output -raw keyvault_url)\` |"
             echo "| keys expire | \`$(terraform output -raw key_expiration)\` |"
             echo "| key names | \`$(terraform output -json api_keys)\` |"
             echo ""

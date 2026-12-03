@@ -101,6 +101,16 @@ spec:
         project: ${{ parameters.name }}
         owner: ${{ parameters.owner }}
 
+    # The key is a secret: leave it in Key Vault as aigateway-<project>. The template
+    # returns the URI, never the value. The team reads it with its own identity.
+    - id: secret
+      name: Store the gateway key in Key Vault
+      action: keyvault:ensure-secret
+      input:
+        project: ${{ parameters.name }}
+        owner: ${{ parameters.owner }}
+        keyName: ${{ steps.gateway.output.keyName }}
+
     - id: publish
       name: Create the repository
       action: publish:github
@@ -128,3 +138,5 @@ spec:
       - title: Catalog entry
         icon: catalog
         entityRef: ${{ steps.register.output.entityRef }}
+      - title: Key Vault secret
+        url: ${{ steps.secret.output.secretUri }}
