@@ -81,12 +81,6 @@ Terraform creates `kv-<suffix>` with RBAC. Set:
 
 `terraform output keyvault_url` is the `KEYVAULT_URL` the Backstage backend needs.
 
-### Observability
-
-Terraform creates `log-<suffix>` and `appi-<suffix>`, and the gateway workspace telemetry
-exporter `application-insights`. Monitoring in the AI Gateway portal queries that
-Application Insights. The connection string is marked sensitive and is not printed.
-
 `Microsoft.ApiManagement` and `Microsoft.CognitiveServices`
 are registered once per subscription by `bootstrap.sh` (`az provider register`).
 

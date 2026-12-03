@@ -305,7 +305,6 @@ jobs:
             echo "| alias URL | \`$(terraform output -raw alias_url)\` |"
             echo "| model | \`$(terraform output -raw model)\` |"
             echo "| key vault | \`$(terraform output -raw keyvault_url)\` |"
-            echo "| app insights | \`$(terraform output -raw app_insights_name)\` |"
             echo "| keys expire | \`$(terraform output -raw key_expiration)\` |"
             echo "| key names | \`$(terraform output -json api_keys)\` |"
             echo ""

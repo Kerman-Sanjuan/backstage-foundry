@@ -1,26 +1,25 @@
 ---
 name: rehearse-the-demo
-description: Prepare, time or repair the live demos of the talk. Use when the user says "rehearse the demo", "the demo broke on stage", "what do I click", "prepare the tabs", "the pull request check is not red anymore", or in the days before Azure Cloud Lab when the three demos have to survive a screen share and a compressed stream.
+description: Prepare, time or repair the live demos of the talk. Use when the user says "rehearse the demo", "the demo broke on stage", "what do I click", "prepare the tabs", "the pull request check is not red anymore", or in the days before Azure Cloud Lab when the two demos have to survive a screen share and a compressed stream.
 ---
 
 # Rehearse the demo
 
-Three demos, sixty minutes, one speaker, and it is **online**: YouTube and LinkedIn Live, no room, no
+Two demos, sixty minutes, one speaker, and it is **online**: YouTube and LinkedIn Live, no room, no
 projector, no faces to read. Everything runs before the session starts; nothing is built or applied on
 stage.
 
-Event: Azure Cloud Lab 2026, Thursday 3 December, 19:00 CET.
+Event: Azure Cloud Lab 2026, Friday 4 December, 17:00 CET.
 
-## The three demos
+## The two demos
 
 | # | Minute | What happens | What it proves | Survives? |
 |---|---|---|---|---|
 | 1 | ~18–30 | the template creates a repository from five fields | self-service: the team does not ask permission | needs GitHub, plus Azure for the last two stops |
-| 2 | ~30–36 | two keys, one gets 429, the other keeps working | the counter the form left behind | needs a real gateway and one deployment |
-| 3 | ~42–52 | a pull request blocked by the required check | the criterion executes without the platform team | no network at all: it is a browser refresh |
+| 2 | ~38–45 | a pull request blocked by the required check | the criterion executes without the platform team | no network at all: it is a browser refresh |
 
-Demo 3 is the one that carries the talk and the only one that cannot fail. Demo 1 is the one most likely
-to fail. Demo 2 is the first one that goes if the clock runs.
+Demo 2 is the one that carries the talk and the only one that cannot fail. Demo 1 is the one most likely
+to fail.
 
 ## Before the session
 
@@ -57,7 +56,7 @@ check is already required.
 
 ## If something is broken and there is no time
 
-Cut demo 2 first, then demo 1, and keep demo 3. The talk is about the gate: a red check with the
+Cut demo 1 and keep demo 2. The talk is about the gate: a red check with the
 thresholds on screen is the whole argument, and it does not need the portal to be up.
 
 Known blocker, 24 November: the portal's GitHub token has no `workflow` scope, so the publish step
