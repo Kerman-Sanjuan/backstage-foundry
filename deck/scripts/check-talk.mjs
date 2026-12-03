@@ -11,7 +11,7 @@
 import { pathToFileURL } from 'node:url'
 
 const URL_BASE = new URL('../src/show/talk.ts', import.meta.url)
-const LAYOUTS = ['cover', 'section', 'points', 'statement', 'stats', 'quote', 'code', 'split', 'steps', 'closing', 'diagram', 'screenshot', 'story', 'demo', 'about', 'journey', 'agenda', 'event', 'parable', 'pilot']
+const LAYOUTS = ['cover', 'section', 'points', 'statement', 'stats', 'quote', 'code', 'split', 'steps', 'closing', 'diagram', 'screenshot', 'story', 'demo', 'about', 'journey', 'agenda', 'event', 'parable', 'pilot', 'banner']
 const MAX_RATIO = 1.8
 const problems = []
 const warnings = []
@@ -99,6 +99,10 @@ for (const chapter of talk?.chapters ?? []) {
     if (slide.layout === 'agenda' && !(slide.items?.length > 0)) problems.push(`${where}: agenda needs items`)
     if (slide.layout === 'journey' && !(slide.trips?.length === 2)) problems.push(`${where}: journey needs exactly two trips`)
     if (slide.layout === 'demo' && !(slide.stops?.length > 0)) problems.push(`${where}: demo needs stops`)
+    if (slide.layout === 'banner') {
+      if (!slide.image) problems.push(`${where}: banner needs an image`)
+    }
+
     if (slide.layout === 'screenshot') {
       if (!slide.image) problems.push(`${where}: screenshot needs an image`)
       if (!(slide.callouts?.length > 0)) problems.push(`${where}: screenshot needs callouts`)
