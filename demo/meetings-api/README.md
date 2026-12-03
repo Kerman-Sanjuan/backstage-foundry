@@ -70,6 +70,25 @@ az rest --method post \
   --query primaryKey -o tsv
 ```
 
+## Demo 2: the counter
+
+The same gateway, two keys, one ceiling. With `AI_GATEWAY_URL` in `.env`:
+
+```bash
+export KEY_A="$(az keyvault secret show --vault-name <vault> --name aigateway-<project> --query value -o tsv)"
+export KEY_B="<team-b key>"
+make demo2
+```
+
+The script sends ~5,000-token requests with `KEY_A` until the 20,000 tokens/minute ceiling
+bites, prints the `429` and its `Retry-After`, then calls with `KEY_B` in the same minute and
+prints `200`. Keys and values are never printed.
+
+If the first request is already `429`, the key is hot from an earlier test. Wait 60 seconds
+and run it again; the counter is a one-minute window.
+
+Open Monitoring on the gateway to show tokens and cost booked **per key**.
+
 ## Data
 
 `meetings.json` contains two synthetic transcripts copied from the demo dataset. They have
