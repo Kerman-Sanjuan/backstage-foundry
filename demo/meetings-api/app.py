@@ -17,8 +17,11 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
+
+load_dotenv()
 
 BASE_DIR = Path(__file__).parent
 MEETINGS: dict[str, dict[str, Any]] = {

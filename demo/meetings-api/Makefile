@@ -1,4 +1,4 @@
-.PHONY: install run test
+.PHONY: install run test example
 
 install:
 	python3 -m venv .venv
@@ -10,3 +10,6 @@ run:
 
 test:
 	.venv/bin/python -m unittest discover -s tests -v
+
+example:
+	./examples.sh

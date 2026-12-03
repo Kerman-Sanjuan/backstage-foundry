@@ -11,10 +11,16 @@ This app exists to show two states:
 ## Run
 
 ```bash
-python3 -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app:app --reload --port 8080
+make install
+cp .env.example .env     # fill AI_GATEWAY_URL and AI_GATEWAY_KEY
+make run                 # http://localhost:8080
+```
+
+The app loads `.env` on start. With the gateway values empty, it stays at `501`.
+
+```bash
+make example             # health, /meetings, the 501
+make test                # offline tests with a fake gateway
 ```
 
 ## Before AI
@@ -26,16 +32,25 @@ curl -i -X POST localhost:8080/decisions/c01   # 501
 
 ## After AI
 
-The app talks to the **gateway alias**, not to the Foundry endpoint. Use the `alias_url`
-from Terraform and the team key the form created:
+The app talks to the **gateway alias**, not to the Foundry endpoint. Put the `alias_url`
+from Terraform and the team key the form created in `.env`:
+
+```dotenv
+AI_GATEWAY_URL=https://<gateway-host>/openai/v1/chat/completions
+AI_GATEWAY_KEY=<team key>
+AI_GATEWAY_MODEL=chat
+```
+
+Restart the app and run the example again:
 
 ```bash
-export AI_GATEWAY_URL="https://<gateway-host>/openai/v1/chat/completions"
-export AI_GATEWAY_KEY="<team key>"
-export AI_GATEWAY_MODEL="chat"
-uvicorn app:app --port 8080
-curl -X POST localhost:8080/decisions/c01
+make run
+make example
 ```
+
+`AI_GATEWAY_URL` can be the full alias URL or a base URL; the app appends
+`/openai/v1/chat/completions` when it is not there. The key is a secret: `.env` is ignored
+by git, never commit it.
 
 Read the key without putting it in a file:
 
@@ -44,10 +59,6 @@ az rest --method post \
   --url "https://management.azure.com/.../apiKeys/<name>/listSecrets?api-version=2026-11-01" \
   --query primaryKey -o tsv
 ```
-
-`AI_GATEWAY_URL` can be the full alias URL or a base URL; the app appends
-`/openai/v1/chat/completions` when it is not there. The key is a secret: keep it in the
-environment, never in this repository.
 
 ## Data
 
