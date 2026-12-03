@@ -941,32 +941,6 @@ export const talk: Talk = {
             'Tres fronteras.\nRecurso: gobierno. Red, cifrado, despliegues de modelos, cuota. Es del equipo de plataforma.\nProyecto: desarrollo. Agentes, datasets, evaluaciones. Uno por equipo y por entorno.\nRepositorio: responsabilidad. Foundry no ve quién responde por una carga; Backstage sí.\nConfundir recurso y proyecto es el error caro: un proyecto compartido sin dueño de la cuota, o un recurso por equipo y sin control de salida.',
           ),
         },
-        {
-          id: 'foundry-terraform',
-          layout: 'code',
-          title: bi('The boundary, in Terraform', 'La frontera, en Terraform'),
-          lead: bi('No public network, no local keys. The project lives inside the resource.', 'Sin red pública, sin claves locales. El proyecto vive dentro del recurso.'),
-          code: {
-            title: bi('platform/terraform/foundry.tf (extract)', 'platform/terraform/foundry.tf (extracto)'),
-            lines: [
-              'resource "azurerm_cognitive_account" "foundry" {',
-              '  kind                               = "AIServices"',
-              '  public_network_access_enabled      = false',
-              '  local_auth_enabled                 = false',
-              '  outbound_network_access_restricted = true',
-              '}',
-              '',
-              'resource "azurerm_cognitive_account_project" "team" {',
-              '  cognitive_account_id = azurerm_cognitive_account.foundry.id',
-              '}',
-            ],
-            highlight: [2, 3, 4, 8],
-          },
-          note: bi(
-            'It is applied for real, from the pipeline, against a subscription: up creates it, down deletes it. It is the shape of the boundary, not a module for production. Say it.\nTerraform plan against your own subscription is the first thing to run, and the first thing to expect to change: resource providers move.\nNote what is not here: no per-team token limit. The deployment quota is a ceiling; the per-caller split is a gateway policy.',
-            'Se aplica de verdad, desde la pipeline y contra una suscripción: up lo levanta, down lo borra. Es la forma de la frontera, no un módulo para producción. Dilo.\nTerraform plan contra tu propia suscripción es lo primero que hay que ejecutar, y lo primero que cambiará: los resource providers se mueven.\nFíjate en lo que no está: no hay límite de tokens por equipo. La cuota del despliegue es un techo; el reparto por llamante es una política del gateway.',
-          ),
-        },
       ],
     },
     {
