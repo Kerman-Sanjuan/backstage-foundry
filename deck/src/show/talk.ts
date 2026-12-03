@@ -255,8 +255,8 @@ export const talk: Talk = {
           ],
           site: 'www.azurecloudlab.net',
           note: bi(
-            'Who I am in ten seconds. Thank the organisers: Azure Cloud Lab and Sevilla DotNet.\nThere are few slides today: three demos in Azure and one repository.\nThe talk is at 17:00 on 4 December. The time zone strip is the window of the whole event day, as on the event banner: check the local time of your session before you say it aloud.\nYour session: 10:00 in Mexico City, 11:00 in Lima, 13:00 in Buenos Aires and Santiago.',
-            'Quién soy en diez segundos. Da las gracias a la organización: Azure Cloud Lab y Sevilla DotNet.\nHoy hay pocas diapositivas: tres demos en Azure y un repositorio.\nLa charla es el 4 de diciembre a las 17:00. La franja de husos horarios es la ventana de todo el día del evento, como en el banner: comprueba la hora local de tu sesión antes de decirla en voz alta.\nTu sesión: 10:00 en Ciudad de México, 11:00 en Lima, 13:00 en Buenos Aires y Santiago.',
+            'Who I am in ten seconds. Thank the organisers: Azure Cloud Lab and Sevilla DotNet.\nThere are few slides today: two demos in Azure and one repository.\nThe talk is at 17:00 on 4 December. The time zone strip is the window of the whole event day, as on the event banner: check the local time of your session before you say it aloud.\nYour session: 10:00 in Mexico City, 11:00 in Lima, 13:00 in Buenos Aires and Santiago.',
+            'Quién soy en diez segundos. Da las gracias a la organización: Azure Cloud Lab y Sevilla DotNet.\nHoy hay pocas diapositivas: dos demos en Azure y un repositorio.\nLa charla es el 4 de diciembre a las 17:00. La franja de husos horarios es la ventana de todo el día del evento, como en el banner: comprueba la hora local de tu sesión antes de decirla en voz alta.\nTu sesión: 10:00 en Ciudad de México, 11:00 en Lima, 13:00 en Buenos Aires y Santiago.',
           ),
         },
         {
@@ -276,8 +276,8 @@ export const talk: Talk = {
             { label: bi('LinkedIn', 'LinkedIn'), value: 'linkedin.com/in/kerman-sanjuan' },
           ],
           note: bi(
-            'Ten seconds, not a CV. The content comes from k3rman.com/about: check it still says the same before presenting.\nThe one sentence that matters: I design platforms, and I am the one who has to live with them six months later.\nThen move on: today there are three demos.',
-            'Diez segundos, no un currículum. El contenido sale de k3rman.com/about: comprueba que sigue igual antes de presentar.\nLa frase que importa: diseño plataformas y soy quien tiene que convivir con ellas seis meses después.\nSigue: hoy hay tres demos.',
+            'Ten seconds, not a CV. The content comes from k3rman.com/about: check it still says the same before presenting.\nThe one sentence that matters: I design platforms, and I am the one who has to live with them six months later.\nThen move on: today there are two demos.',
+            'Diez segundos, no un currículum. El contenido sale de k3rman.com/about: comprueba que sigue igual antes de presentar.\nLa frase que importa: diseño plataformas y soy quien tiene que convivir con ellas seis meses después.\nSigue: hoy hay dos demos.',
           ),
         },
         {
@@ -416,11 +416,11 @@ export const talk: Talk = {
             { title: bi('Backstage', 'Backstage'), text: bi('Where the team asks, and the catalog remembers.', 'Donde el equipo pide, y el catálogo recuerda.'), live: true },
             { title: bi('AI Gateway', 'AI Gateway'), text: bi('It has its own session. Here: who pays, and how much.', 'Tiene su propia sesión. Aquí: quién paga y cuánto.'), live: true },
             { title: bi('Foundry', 'Foundry'), text: bi('The resource governs, the projects develop.', 'El recurso gobierna, los proyectos desarrollan.') },
-            { title: bi('Demos', 'Demos'), text: bi('Enabling an existing API, its counter and the gate.', 'Habilitar una API existente, su contador y el gate.'), live: true },
+            { title: bi('Demos', 'Demos'), text: bi('Enabling an existing API, and the gate.', 'Habilitar una API existente, y el gate.'), live: true },
           ],
           note: bi(
-            'Thirty seconds. Say which three parts are live, because that is the promise of the hour: three demos, no slides in between.\nTell them the deck is public and the repository too.\nAnd say out loud that the gateway has its own session: it sets the expectation that you will not repeat it.',
-            'Treinta segundos. Di cuáles de las siete partes son en vivo, porque esa es la promesa de la hora: tres demos, sin diapositivas en medio.\nDi que la presentación es pública, y el repositorio también.\nY di en voz alta que el gateway tiene su propia sesión: eso fija la expectativa de que no lo vas a repetir.',
+            'Thirty seconds. Say which parts are live, because that is the promise of the hour: two demos, no slides in between.\nTell them the deck is public and the repository too.\nAnd say out loud that the gateway has its own session: it sets the expectation that you will not repeat it.',
+            'Treinta segundos. Di cuáles de las siete partes son en vivo, porque esa es la promesa de la hora: dos demos, sin diapositivas en medio.\nDi que la presentación es pública, y el repositorio también.\nY di en voz alta que el gateway tiene su propia sesión: eso fija la expectativa de que no lo vas a repetir.',
           ),
         },
       ],
@@ -831,25 +831,8 @@ export const talk: Talk = {
           ],
           caption: bi('What it enables: a new team shares capacity and cannot spend without limit.', 'Qué habilita: un equipo nuevo comparte capacidad y no puede gastar sin límite.'),
           note: bi(
-            'Ninety seconds, no more: the gateway has its own session.\nFour things happen inside: the caller shows up with a key or an Entra token, the token limit is counted per caller, the gateway reaches Foundry with its own identity, and Monitoring books the calls to that key. Over the limit: 429 with Retry-After, and the backend is never called.\nThe key identifies the caller; it does not scope permissions: one key opens everything published on the gateway. Per-model permissions are Entra ID.\nTeam C keeps its own key to the model endpoint: it skips everything. Closing that is local_auth_enabled = false on Foundry plus RBAC, and Azure Policy against direct deployments in spoke projects. Governance, not a gateway feature.\nFor a single team, Foundry quotas are enough: the gateway earns its place when several callers share capacity.',
-            'Noventa segundos, ni uno más: el gateway tiene su propia sesión.\nDentro pasan cuatro cosas: el llamante se presenta con una clave o con un token de Entra, el límite de tokens se cuenta por llamante, el gateway llega a Foundry con su propia identidad y Monitoring apunta las llamadas a esa clave. Al pasarse: 429 con Retry-After, y el backend no se llega a llamar.\nLa clave identifica al que llama; no acota permisos: una clave abre todo lo publicado en el gateway. Los permisos por modelo son Entra ID.\nEl equipo C tiene su propia clave del endpoint del modelo: se salta todo. Cerrarlo es local_auth_enabled = false en Foundry más RBAC, y Azure Policy contra despliegues directos en los proyectos spoke. Gobierno, no una función del gateway.\nPara un solo equipo bastan las cuotas de Foundry: el gateway se justifica cuando varios llamantes comparten capacidad.',
-          ),
-        },
-        {
-          id: 'gateway-portal',
-          layout: 'screenshot',
-          title: bi('The counter, where it is read', 'El contador, donde se lee'),
-          image: 'shots/aigateway-monitoring.png',
-          url: 'ai.gateway.azure.com · Monitoring',
-          callouts: [
-            { x: 21.5, y: 16, title: bi('Whose numbers', 'De quién son'), text: bi('The picker decides: one key, one Entra identity, or all of them.', 'El selector decide: una clave, una identidad de Entra, o todas.') },
-            { x: 30, y: 30.5, title: bi('Cost, estimated', 'Coste, estimado'), text: bi('The gateway prices the tokens it saw. To steer by, not to invoice.', 'El gateway pone precio a los tokens que vio. Para decidir, no para facturar.') },
-            { x: 86.5, y: 31, title: bi('What a policy stopped', 'Lo que una política paró'), text: bi('Blocked calls are counted too: the same screen proves the limit ran.', 'Las llamadas bloqueadas también cuentan: la misma pantalla prueba que el límite actuó.') },
-            { x: 60, y: 70, title: bi('Shape of the day', 'La forma del día'), text: bi('Volume per minute. Without it, the first sign of a runaway agent is the invoice.', 'Volumen por minuto. Sin esto, la primera señal de un agente desbocado es la factura.') },
-          ],
-          note: bi(
-            'The capture is the product portal, on Microsoft\'s sample tenant: read the screen, not the numbers. Live, the same screen with our gateway in the switcher.\nFour things, four questions: whose numbers, how much estimated money, what the policies refused, and what the day looked like.\nCost is an estimate computed from the tokens the gateway saw: it is a fence, not an accountant. Say it before someone asks.\nAnd this screen is why the key matters: the counter is keyed on what the caller presents, so the report has a name on it.',
-            'La captura es el portal del producto, con el tenant de ejemplo de Microsoft: se lee la pantalla, no las cifras. En vivo, la misma pantalla con nuestro gateway en el selector.\nCuatro cosas, cuatro preguntas: de quién son los números, cuánto dinero estimado, qué rechazaron las políticas y qué forma tuvo el día.\nEl coste es una estimación calculada con los tokens que vio el gateway: es una valla, no un contable. Dilo antes de que alguien pregunte.\nY esta pantalla es el motivo de que la clave importe: el contador se apoya en lo que presenta el llamante, así que el informe lleva un nombre.',
+            'Ninety seconds, no more: the gateway has its own session.\nFour things happen inside: the caller shows up with a key or an Entra token, the token limit is counted per caller, the gateway reaches Foundry with its own identity, and the telemetry carries the name of that key. Over the limit: 429 with Retry-After, and the backend is never called.\nThe key identifies the caller; it does not scope permissions: one key opens everything published on the gateway. Per-model permissions are Entra ID.\nTeam C keeps its own key to the model endpoint: it skips everything. Closing that is local_auth_enabled = false on Foundry plus RBAC, and Azure Policy against direct deployments in spoke projects. Governance, not a gateway feature.\nFor a single team, Foundry quotas are enough: the gateway earns its place when several callers share capacity.',
+            'Noventa segundos, ni uno más: el gateway tiene su propia sesión.\nDentro pasan cuatro cosas: el llamante se presenta con una clave o con un token de Entra, el límite de tokens se cuenta por llamante, el gateway llega a Foundry con su propia identidad y la telemetría lleva el nombre de esa clave. Al pasarse: 429 con Retry-After, y el backend no se llega a llamar.\nLa clave identifica al que llama; no acota permisos: una clave abre todo lo publicado en el gateway. Los permisos por modelo son Entra ID.\nEl equipo C tiene su propia clave del endpoint del modelo: se salta todo. Cerrarlo es local_auth_enabled = false en Foundry más RBAC, y Azure Policy contra despliegues directos en los proyectos spoke. Gobierno, no una función del gateway.\nPara un solo equipo bastan las cuotas de Foundry: el gateway se justifica cuando varios llamantes comparten capacidad.',
           ),
         },
         {
@@ -1032,37 +1015,14 @@ export const talk: Talk = {
                 'La API existente con la URL del gateway y la clave: /decisions devuelve 200',
               ),
             },
-            {
-              where: 'Azure',
-              text: bi(
-                'Monitoring: the call attributed to the team key',
-                'Monitoring: la llamada atribuida a la clave del equipo',
-              ),
-            },
           ],
           fallback: bi(
-            'If the form fails: the API already returns 501; show the project and the key in Azure and tell the rest. Demo 2 does not depend on this.',
-            'Si el formulario falla: la API ya devuelve 501; enseña el proyecto y la clave en Azure y cuenta el resto. La demo 2 no depende de esto.',
+            'If the form fails: the API already returns 501; show the project and the key in Azure and tell the rest. The next demo does not depend on this.',
+            'Si el formulario falla: la API ya devuelve 501; enseña el proyecto y la clave en Azure y cuenta el resto. La siguiente demo no depende de esto.',
           ),
           note: bi(
             'Open every tab before the session and run the template once ten minutes before: a cold Backstage is slow, and the portal serves the template from its catalog database, so a freshly deployed image can still answer with the previous version for a minute.\nBefore the demo, leave the API answering 501 on /decisions. That is the before state, and it is real: the code has no AI. The wall is not the model, it is the project and the key.\nLab state, 29 November: the template completes all five steps for real, and it created the project, its gateway key, the repository and the catalog entry. The GitHub token already carries the workflow scope. The step that can be slow is the project: the first time, Azure takes minutes.\nThe repo the template creates is the reference implementation, not the team API. Say it: the platform enables the API, it does not replace it.\nThe key handoff is the one manual step: the action returns the name, not the value. Read it in Key Vault (`aigateway-<project>`), put it in the API environment, and call /decisions. Twenty seconds.\nSay what is real and what is not: this demo touches Backstage, GitHub and Azure, and it is the one that can fail. The existing API is `demo/meetings-api`, a small FastAPI app; the project, the key and the counter are real.',
             'Abre todas las pestañas antes de la sesión y lanza la plantilla una vez diez minutos antes: un Backstage en frío es lento, y el portal sirve la plantilla desde la base de datos de su catálogo, así que una imagen recién desplegada puede responder con la versión anterior durante un minuto.\nAntes de la demo, deja la API contestando 501 en /decisions. Ese es el estado de antes, y es real: el código no tiene IA. La pared no es el modelo, es el proyecto y la clave.\nEstado del laboratorio, 29 de noviembre: la plantilla completa los cinco pasos de verdad y creó el proyecto, su clave en el gateway, el repositorio y la entrada en el catálogo. El token de GitHub ya lleva scope workflow. Lo que puede tardar es el paso del proyecto: la primera vez Azure tarda minutos.\nEl repo que crea la plantilla es la implementación de referencia, no la API del equipo. Dilo: la plataforma habilita la API, no la sustituye.\nEl traspaso de la clave es el único paso manual: la acción devuelve el nombre, no el valor. Léela en Key Vault (`aigateway-<project>`), pónla en el entorno de la API y llama a /decisions. Veinte segundos.\nDi qué es real y qué no: esta demo toca Backstage, GitHub y Azure, y es la que puede fallar. La API existente es `demo/meetings-api`, una app FastAPI pequeña; el proyecto, la clave y el contador son reales.',
-          ),
-        },
-        {
-          id: 'demo-2',
-          layout: 'demo',
-          title: bi('Demo 2: the counter the form left behind', 'Demo 2: el contador que dejó el formulario'),
-          lead: bi('Two teams, two keys, one model. Nobody opened a ticket.', 'Dos equipos, dos claves, un modelo. Nadie abrió un ticket.'),
-          stops: [
-            { where: 'Terminal', text: bi('Call with the key the template just created: 200, and Monitoring knows whose it is', 'Llamar con la clave que acaba de crear la plantilla: 200, y Monitoring ya sabe de quién es') },
-            { where: 'Terminal', text: bi('The same key over the limit: 429, Retry-After, and the other team is unaffected', 'La misma clave por encima del límite: 429, Retry-After, y el otro equipo no se entera') },
-            { where: 'Azure', text: bi('Monitoring: calls and estimated cost per key', 'Monitoring: llamadas y coste estimado por clave') },
-          ],
-          fallback: bi('If the gateway does not answer: the policy slide, and one sentence. The form already gave the team its counter.', 'Si el gateway no responde: la diapositiva de la política y una frase. El formulario ya le dio al equipo su contador.'),
-          note: bi(
-            'Ninety seconds, no more: the internals have their own session. Here the point is that the form already left the team its counter and its name in the telemetry.\nRead the key name in Monitoring out loud, then the team in the catalog. The two names match: that is the whole argument.\nNo token headers: those belong to API Management. In the AI Gateway the counters are read in Monitoring and in metrics. Do not promise a header you have not seen.\nRecipe verified on 29 November: four 6,000 token requests with the team-a key spend the 20,000 of the minute, and the fifth answers 429 with Retry-After: 10. In the same minute, team-b answers 200. The request rate limit did not fire even at 250 per minute: the one that bites in the demo is tokens.\nIf we are behind, this is the first demo that goes.\nIt needs the environment up: the workflow creates it a few minutes earlier, and the status action reads it back.',
-            'Noventa segundos, ni uno más: las tripas tienen su propia sesión. Aquí lo importante es que el formulario ya dejó al equipo su contador y su nombre en la telemetría.\nLee en voz alta el nombre de la clave en Monitoring, y luego el equipo en el catálogo. Coinciden: ese es todo el argumento.\nSin cabeceras de tokens: esas son de API Management. En AI Gateway los contadores se leen en Monitoring y en métricas. No prometas una cabecera que no has visto.\nReceta probada el 29 de noviembre: cuatro peticiones de 6.000 tokens con la clave de team-a gastan los 20.000 del minuto, y la quinta recibe 429 con Retry-After: 10. En el mismo minuto, team-b contesta 200. El límite de peticiones no disparó ni a 250 por minuto: el que muerde en la demo es el de tokens.\nSi vamos tarde, esta es la primera demo que se cae.\nNecesita el entorno arriba: se levanta con el workflow unos minutos antes, y el estado se consulta con la acción status.',
           ),
         },
         {
@@ -1130,9 +1090,9 @@ export const talk: Talk = {
           ),
         },
         {
-          id: 'demo-3',
+          id: 'demo-2',
           layout: 'demo',
-          title: bi('Demo 3: a pull request that cannot merge', 'Demo 3: una pull request que no puede mergearse'),
+          title: bi('Demo 2: a pull request that cannot merge', 'Demo 2: una pull request que no puede mergearse'),
           lead: bi('A check that warns is not a check. It is a comment with better formatting.', 'Un check que avisa no es un check. Es un comentario con mejor formato.'),
           stops: [
             { where: 'GitHub', text: bi('The open pull request, with the red check', 'La pull request abierta, con el check en rojo') },

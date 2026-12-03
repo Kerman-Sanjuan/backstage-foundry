@@ -4,8 +4,8 @@
  * Gives the new team its own counter in the gateway: one runtime API key for the
  * `Microsoft.ApiManagement/aigateways` resource. The policies in
  * platform/policies/ai-gateway-policies.json use `counterKey: ["identity"]`, so this key
- * IS the team's counter: tokens per minute, monthly cost and the attribution in
- * Monitoring are all read per key.
+ * IS the team's counter: tokens per minute and monthly cost are enforced per key, and the
+ * telemetry carries the key name.
  *
  * Same rules as foundry:ensure-project:
  *  - Idempotent. The key name is derived from the project, and the call is a PUT, so
@@ -117,7 +117,7 @@ export const createAiGatewayKeyAction = () =>
 
       ctx.output('keyName', keyName);
       ctx.logger.info(
-        `Counter ready for ${ctx.input.owner}. Tokens and cost are read per key in Monitoring.`,
+        `Counter ready for ${ctx.input.owner}. The key value is in Key Vault as aigateway-${ctx.input.project}.`,
       );
     },
   });

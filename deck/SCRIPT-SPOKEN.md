@@ -1,7 +1,7 @@
 # Guion para decir · Azure AI Foundry + Backstage
 
-**Sesión:** jueves 3 de diciembre de 2026, 19:00 CET (Azure Cloud Lab + Sevilla DotNet). 60 min.
-**Deck:** 36 diapositivas, 8 capítulos, 3 demos en vivo.
+**Sesión:** viernes 4 de diciembre de 2026, 17:00 CET (Azure Cloud Lab + Sevilla DotNet). 60 min.
+**Deck:** 36 diapositivas, 8 capítulos, 2 demos en vivo.
 **Base:** `backstage-foundry/deck/src/show/talk.ts` (estado verificado el 29 de noviembre de 2026).
 
 ---
@@ -10,33 +10,33 @@
 
 - Esto es lo que **dices**, no lo que recuerdas. Está escrito para leerse en voz alta y ensayarse en voz alta.
 - Lo que va *[entre corchetes y en cursiva]* **no se dice**: es una acotación para ti.
-- La hora de cada bloque es el **reloj de referencia**, calculada contando tus palabras. Si a las 19:22 estás en la slide 21, vas bien. Si a mitad de Backstage vas tres minutos por detrás, aplica la lista de recortes del final.
-- Medido en voz alta a ritmo normal: **36,7 minutos de palabras** y unos **10 de demo y pausas**. La charla cierra a las 19:47; los trece minutos que quedan son para preguntas y para lo que se desvíe. Si lo llenas entero, vas a ir corriendo.
+- La hora de cada bloque es el **reloj de referencia**, calculada contando tus palabras. Si a las 17:22 estás en la slide 21, vas bien. Si a mitad de Backstage vas tres minutos por detrás, aplica la lista de recortes del final.
+- Medido en voz alta a ritmo normal: **36,7 minutos de palabras** y unos **8 de demo y pausas**. La charla cierra a las 17:45; los quince minutos que quedan son para preguntas y para lo que se desvíe. Si lo llenas entero, vas a ir corriendo.
 - Antes de presentar: releer la **chuleta** del final. Está pensada para los diez minutos previos, no para estudiársela.
 
 **Tesis, por si alguien pregunta:** habilitar IA en un proyecto tiene que costar un formulario, no un ticket.
 
 ---
 
-## Capítulo 1 · Intro · 19:00 → 19:03 (4 min)
+## Capítulo 1 · Intro · 17:00 → 17:03 (4 min)
 
-### 1/36 · `cover` — 19:00 · 0:45
+### 1/35 · `cover` — 17:00 · 0:45
 
 Buenas tardes. Soy Kerman Sanjuan, cloud engineer en Plain Concepts, en Bilbao.
 
 Gracias a Azure Cloud Lab y a Sevilla DotNet por dejarme esta hora, y gracias a vosotros por estar aquí.
 
-Un aviso para que sepáis qué vais a ver: hoy hay pocas diapositivas. Hay tres demos en Azure y un repositorio. Todo lo que enseñe está publicado, así que si algo se rompe en directo tenéis el enlace al final y os lo podéis llevar a casa.
+Un aviso para que sepáis qué vais a ver: hoy hay pocas diapositivas. Hay dos demos en Azure y un repositorio. Todo lo que enseñe está publicado, así que si algo se rompe en directo tenéis el enlace al final y os lo podéis llevar a casa.
 
-*[Si hay gente de fuera de CET, una línea: «y para quien esté lejos: son las doce en Ciudad de México, la una en Lima, las tres en Buenos Aires y Santiago».]*
+*[Si hay gente de fuera de CET, una línea: «y para quien esté lejos: son las diez en Ciudad de México, las once en Lima, la una en Buenos Aires y Santiago».]*
 
-### 2/36 · `about` — 19:00 · 0:35
+### 2/35 · `about` — 17:00 · 0:35
 
 En diez segundos: llevo unos años haciendo plataformas en Azure, terraform, pipelines, identidad, y ahora también los agentes que acaban operándolas.
 
 La frase con la que me quedo es esta: diseño plataformas y luego soy quien tiene que convivir con ellas seis meses después. Casi todo lo que voy a contar hoy lo he aprendido por haber sido el que recibe la llamada, no por haber leído el anuncio del producto.
 
-### 3/36 · `example` — 19:01 · 1:35
+### 3/35 · `example` — 17:01 · 1:35
 
 Antes de entrar, quiero ser generoso con las otras sesiones de hoy, porque me habéis dado la hora de después.
 
@@ -50,9 +50,9 @@ La diferencia entre una demo y una plataforma es lo que pasa la segunda vez.
 
 Y un ejemplo escala a base de copiar y pegar. Copiar y pegar es exactamente cómo acabas con diez versiones de la misma regla, ninguna escrita, y todas en producción. Esta hora va de la segunda vez.
 
-### 4/36 · `agenda` — 19:02 · 0:40
+### 4/35 · `agenda` — 17:02 · 0:40
 
-Siete partes. Tres son en vivo: las demos. Esa es la promesa de la hora, tres demos sin diapositivas en medio.
+Siete partes. Dos son en vivo: las demos. Esa es la promesa de la hora, dos demos sin diapositivas en medio.
 
 El problema, el mapa, Backstage, el gateway, Foundry, las demos y el día dos.
 
@@ -60,13 +60,13 @@ Dos cosas y arrancamos. Una: la presentación es pública y el repositorio tambi
 
 ---
 
-## Capítulo 2 · El problema · 19:03 → 19:09 (6 min)
+## Capítulo 2 · El problema · 17:03 → 17:09 (6 min)
 
-### 5/36 · `story-section` — 19:03 · 0:10
+### 5/35 · `story-section` — 17:03 · 0:10
 
 Primero el problema. Y os aviso: no es un problema de modelos.
 
-### 6/36 · `open-question` — 19:03 · 1:30
+### 6/35 · `open-question` — 17:03 · 1:30
 
 Un equipo nuevo quiere usar IA mañana. No un equipo de plataforma: tres personas y una idea. ¿Qué tiene que pasar para que mañana pueda?
 
@@ -76,7 +76,7 @@ Ticket. Clave. Cuota. Red. Todos tenéis razón, y ahí está el problema: son c
 
 Y cuando te toca a ti pedirlas, lo que estás haciendo no es inteligencia artificial. Estás haciendo logística. Con suerte.
 
-### 7/36 · `errand` — 19:05 · 1:35
+### 7/35 · `errand` — 17:05 · 1:35
 
 Esto es la misma persona haciendo el mismo recado dos veces.
 
@@ -88,7 +88,7 @@ Abajo, con autoservicio: rellena un formulario, salen el repo, el gateway y el p
 
 Y aquí quiero ser honesto con vosotros: no he medido días ni horas, y no os voy a dar un número inventado. Lo que importa no es cuánto tarda, es la forma del camino. El de arriba no falla por mala voluntad: falla porque cada paso es una persona a la que hay que convencer y esperar. En el de abajo no hay nadie a quien convencer.
 
-### 8/36 · `before-after` — 19:06 · 1:50
+### 8/35 · `before-after` — 17:06 · 1:50
 
 Y esto es lo mismo, pero con el proyecto de verdad.
 
@@ -100,7 +100,7 @@ El de abajo: relleno el formulario, salen las tres cosas a la vez, y cada pull r
 
 Los dos funcionan. Solo uno aguanta cuando hay diez equipos.
 
-### 9/36 · `three-pieces` — 19:08 · 0:50
+### 9/35 · `three-pieces` — 17:08 · 0:50
 
 Y así se reparte la hora. Dos piezas vienen hechas, una la montas tú.
 
@@ -112,13 +112,13 @@ Y hay una cuarta pieza que no está en la diapositiva: el repositorio. Porque el
 
 ---
 
-## Capítulo 3 · El mapa · 19:09 → 19:12 (3 min)
+## Capítulo 3 · El mapa · 17:09 → 17:12 (3 min)
 
-### 10/36 · `map-section` — 19:09 · 0:10
+### 10/35 · `map-section` — 17:09 · 0:10
 
 El mapa. Tres piezas y dos flujos. Y después una diapositiva por pieza, sin tutoriales de instalación.
 
-### 11/36 · `architecture` — 19:09 · 1:35
+### 11/35 · `architecture` — 17:09 · 1:35
 
 Naranja pasa una vez. Azul pasa en cada petición. Si os lleváis una frase de la charla, que sea esa.
 
@@ -130,7 +130,7 @@ Por eso el gateway está en el centro: es la única pieza que ve quién llama en
 
 Y fijaos en la cuarta caja, la que no es infraestructura: el repositorio con su check requerido. Es la única que sigue funcionando cuando Azure está caído, y casi toda la segunda mitad de la hora va de ella.
 
-### 12/36 · `provisioning` — 19:11 · 1:40
+### 12/35 · `provisioning` — 17:11 · 1:40
 
 Un formulario, cinco pasos, y os doy los nombres reales porque luego la demo los enseña uno a uno.
 
@@ -146,13 +146,13 @@ Y por eso el formulario no pide ni suscripción ni región: ya están decididas 
 
 ---
 
-## Capítulo 4 · Backstage · 19:12 → 19:19 (7 min)
+## Capítulo 4 · Backstage · 17:12 → 17:19 (7 min)
 
-### 13/36 · `backstage-section` — 19:12 · 0:10
+### 13/35 · `backstage-section` — 17:12 · 0:10
 
 Primera pieza: Backstage. Tres diapositivas y luego el portal de verdad, en pantalla.
 
-### 14/36 · `backstage-role` — 19:13 · 1:10
+### 14/35 · `backstage-role` — 17:13 · 1:10
 
 Backstage hace dos cosas aquí, y solo dos. Catálogo, que es saber quién es dueño de qué. Y plantilla, que es un formulario que crea cosas.
 
@@ -162,7 +162,7 @@ La caja punteada es lo que no hace, y a mí me interesa más que lo que hace: no
 
 Una cosa más, que es el día dos: una plantilla es un producto. Necesita dueño, versión y una forma de actualizar los repos que generó. Volvemos a eso al final.
 
-### 15/36 · `backstage-catalog` — 19:14 · 0:50
+### 15/35 · `backstage-catalog` — 17:14 · 0:50
 
 Esto es el catálogo. La captura es de la demo pública de Backstage; en vivo voy a usar el mío, en backstage punto k3rman punto com, pero es la misma idea.
 
@@ -172,7 +172,7 @@ Dueño, sistema y ciclo de vida. Si el ciclo dice experimental, ya sabes cuánto
 
 Y el botón Create de arriba es la puerta al formulario. Todo lo que viene ahora sale de pulsar ese botón.
 
-### 16/36 · `backstage-template` — 19:15 · 1:45
+### 16/35 · `backstage-template` — 17:15 · 1:45
 
 Los cinco campos. Y quiero defender cada uno, porque cada campo que falta es una decisión que alguien va a tomar en main un viernes a las seis de la tarde.
 
@@ -186,7 +186,7 @@ Del otro lado salen cinco cosas: el agente con su prompt, las evaluaciones con s
 
 Y lo que la plantilla **no** te deja decidir importa más que lo que crea. Si no puedes elegir el modelo, no hay sorpresa en la factura.
 
-### 17/36 · `backstage-actions` — 19:16 · 1:05
+### 17/35 · `backstage-actions` — 17:16 · 1:05
 
 Y aquí está la parte incómoda: no hay acción de Foundry en Backstage. No existe.
 
@@ -198,7 +198,7 @@ Decir que la escribimos es más creíble que insinuar que hay un plugin. Y es la
 
 La del gateway sigue el mismo patrón: si la clave ya existe, la devuelve; si no, la crea con fecha de caducidad. Dos acciones, una forma. Lo que cambia es la API que hay detrás.
 
-### 18/36 · `action-code` — 19:17 · 1:35
+### 18/35 · `action-code` — 17:17 · 1:35
 
 Este es el fichero real, en GitHub. Y fijaos en dónde están las reglas: en el comentario de la cabecera, no en un README aparte. El diseño está escrito donde está el código, o no está.
 
@@ -216,17 +216,17 @@ Y si te preguntas por qué una acción y no un script en la pipeline del equipo:
 
 ---
 
-## Capítulo 5 · AI Gateway · 19:19 → 19:26 (7 min)
+## Capítulo 5 · AI Gateway · 17:19 → 17:26 (7 min)
 
-### 19/36 · `gateway-section` — 19:19 · 0:20
+### 19/35 · `gateway-section` — 17:19 · 0:20
 
 Segunda pieza: el AI Gateway. Y lo digo antes de que lo preguntéis: esto no es el deep dive de las seis. Dos diapositivas. Lo que la plataforma tiene que garantizar por equipo, y la política como contrato. Si queréis las tripas, esa sesión.
 
-### 20/36 · `gateway-map` — 19:19 · 2:15
+### 20/35 · `gateway-map` — 17:19 · 2:15
 
 Esto es lo que hace en la plataforma. Cuatro cosas.
 
-Una: el llamante se presenta, con una clave o con un token de Entra. Dos: el límite de tokens se cuenta por llamante. Tres: al pasarse, 429 con `Retry-After`, y el backend no se llega a llamar; no es que el modelo se niegue, es que la petición nunca llega. Cuatro: el gateway llega a Foundry con su propia identidad, y Monitoring apunta cada llamada a esa clave.
+Una: el llamante se presenta, con una clave o con un token de Entra. Dos: el límite de tokens se cuenta por llamante. Tres: al pasarse, 429 con `Retry-After`, y el backend no se llega a llamar; no es que el modelo se niegue, es que la petición nunca llega. Cuatro: el gateway llega a Foundry con su propia identidad, y la telemetría lleva el nombre de esa clave.
 
 Y una quinta que no se ve en el dibujo: el equipo no pide una versión del modelo, pide un alias. Llama a `chat`, y la plataforma cambia lo que hay detrás sin tocar veinte repositorios. Cuando llegue el modelo siguiente, ese cambio es mío, no de cada equipo.
 
@@ -238,7 +238,7 @@ El segundo: el equipo C de la diapositiva. Tiene una clave del endpoint del mode
 
 Y una advertencia de talla: para un solo equipo, con las cuotas de Foundry vas sobrado. El gateway se justifica cuando varios equipos comparten capacidad y alguien tiene que repartirla. No antes.
 
-### 21/36 · `gateway-policy` — 19:22 · 4:05
+### 21/35 · `gateway-policy` — 17:22 · 4:05
 
 Y aquí está la parte que quiero que os llevéis escrita: la política es código.
 
@@ -276,17 +276,17 @@ Y el límite de coste es una estimación. Peticiones concurrentes pueden pasarse
 
 Y cuando un equipo se pasa, su aplicación no se cae: recibe un 429 y el SDK reintenta. Lo que no ocurre es que la factura siga subiendo mientras alguien discute. Al día siguiente, la conversación deja de ser «¿me das más cuota?» y pasa a ser «¿por qué estás gastando esto?». Es otra conversación, y es mejor.
 
-*[Si alguien pregunta por las cabeceras de tokens: no hay. Esas eran de API Management. En AI Gateway los contadores se leen en Monitoring y en métricas.]*
+*[Si alguien pregunta por las cabeceras de tokens: no hay. Esas eran de API Management. En AI Gateway el contador lo aplica el gateway, y no hay cabeceras que leer.]*
 
 ---
 
-## Capítulo 6 · Foundry · 19:26 → 19:29 (4 min)
+## Capítulo 6 · Foundry · 17:26 → 17:29 (4 min)
 
-### 22/36 · `foundry-section` — 19:26 · 0:10
+### 22/35 · `foundry-section` — 17:26 · 0:10
 
 Tercera pieza: Foundry. Y aquí hay una confusión que cuesta dinero: recurso no es proyecto.
 
-### 23/36 · `foundry-map` — 19:26 · 1:10
+### 23/35 · `foundry-map` — 17:26 · 1:10
 
 Tres fronteras, y cada una responde a una pregunta.
 
@@ -300,7 +300,7 @@ Confundir recurso y proyecto es el error caro, y va en dos direcciones. Un proye
 
 Y una consecuencia práctica: cuando un equipo se va, borras su proyecto y su repositorio. El recurso se queda, porque no es suyo. Dar de baja un equipo no debería ser una operación de plataforma.
 
-### 24/36 · `foundry-terraform` — 19:27 · 2:25
+### 24/35 · `foundry-terraform` — 17:27 · 2:25
 
 Y esto se aplica de verdad. No es un ejemplo de diapositiva: se levanta y se borra desde la pipeline, contra una suscripción.
 
@@ -324,17 +324,17 @@ Y el ciclo completo vive en un workflow con dos botones, `up` y `down`. No hay u
 
 ---
 
-## Capítulo 7 · Demos · 19:29 → 19:42 (13 min)
+## Capítulo 7 · Demos · 17:29 → 17:40 (11 min)
 
 *[Antes de la sesión: todas las pestañas abiertas y la plantilla lanzada una vez diez minutos antes. Un Backstage en frío es lento, y el portal puede servir la versión anterior de la plantilla durante un minuto después de un despliegue.]*
 
-### 25/36 · `demos-section` — 19:29 · 0:15
+### 25/35 · `demos-section` — 17:29 · 0:15
 
 Y ahora las demos. Todo funcionando, nada de diapositivas.
 
 Tres pestañas: el portal en backstage punto k3rman punto com, el portal de Azure y GitHub con la pull request. Nada se construye en el escenario.
 
-### 26/36 · `demo-1` — 19:30 · 4:50
+### 26/35 · `demo-1` — 17:30 · 4:50
 
 *[Pestaña 1: Backstage → Create.]*
 
@@ -372,29 +372,7 @@ Cuatro cosas, y ninguna la ha pedido un humano. Eso es todo.
 
 Y lo que es real y lo que no: esto toca Backstage, GitHub y Azure de verdad. Es la demo que puede fallar, y si falla os lo digo en el momento.
 
-### 27/36 · `demo-2` — 19:35 · 2:55
-
-Demo dos: el contador que dejó el formulario.
-
-Dos minutos, porque las tripas fueron a las seis.
-
-*[Llamada 1: la clave que acaba de crear la plantilla.]*
-
-Doscientos. Y fíjate en que no he configurado nada: esta clave la ha creado el formulario, con el nombre del equipo.
-
-*[Llamadas hasta pasar el techo. La quinta devuelve 429.]*
-
-Cuatro peticiones de seis mil tokens gastan los veinte mil del minuto. La quinta devuelve cuatrocientos veintinueve con `Retry-After`. Y el otro equipo, en el mismo minuto, sigue en doscientos.
-
-*[Monitorización del gateway.]*
-
-Y aquí está lo que de verdad importa: llamadas y coste, por clave. Leo el nombre de la clave y luego el equipo en el catálogo: coinciden. Ese es todo el argumento.
-
-Y lo que me ahorra a mí: si mañana este equipo se pasa, no me llama. Ve el 429 y ve su gasto en el mismo sitio.
-
-Dos cosas que no voy a prometer. No hay cabeceras con los tokens restantes: esas son de API Management, y en AI Gateway los contadores se leen aquí. Y el límite de peticiones no es el que muerde en esta demo: es el de tokens. Lo probé con doscientas cincuenta peticiones por minuto y no saltó.
-
-### 28/36 · `gate` — 19:37 · 1:05
+### 27/35 · `gate` — 17:35 · 1:05
 
 Y ahora la parte que no depende de Azure.
 
@@ -408,7 +386,7 @@ La latencia y el coste se reportan, pero no bloquean. El gate decide sobre corre
 
 Y una cosa importante: este gate solo se ejecuta en las pull requests que tocan el agente o las evaluaciones. Si corre en todas, lo acabas desactivando.
 
-### 29/36 · `gate-fail` — 19:38 · 0:55
+### 28/35 · `gate-fail` — 17:36 · 0:55
 
 Y esta es la salida real de la rama `demo/gate-fails`, con un prompt «optimizado» para gastar menos tokens.
 
@@ -416,7 +394,7 @@ Y esta es la salida real de la rama `demo/gate-fails`, con un prompt «optimizad
 
 Los fixtures son sintéticos, y lo digo yo antes de que lo diga otro: demuestran que el gate funciona, no que un modelo funcione. En el repositorio está el generador a la vista y el aviso.
 
-### 30/36 · `pr-gate` — 19:39 · 0:35
+### 29/35 · `pr-gate` — 17:37 · 0:35
 
 Y esto es la pull request real, la número uno del repositorio. Pública, abierta y en rojo.
 
@@ -424,9 +402,9 @@ La descripción dice lo que escribiría una persona: «un prompt más barato, cu
 
 *[Abre la PR en vivo y refresca.]*
 
-### 31/36 · `demo-3` — 19:40 · 2:15
+### 30/35 · `demo-2` — 17:38 · 2:15
 
-Demo tres: una pull request que no puede mergearse.
+Demo dos: una pull request que no puede mergearse.
 
 *[La PR con el check en rojo.]*
 
@@ -444,13 +422,13 @@ Y esta es la demo que sostiene la charla, porque no necesita que Azure esté arr
 
 ---
 
-## Capítulo 8 · Día dos · 19:42 → 19:47 (4 min)
+## Capítulo 8 · Día dos · 17:40 → 17:45 (5 min)
 
-### 32/36 · `after-section` — 19:42 · 0:10
+### 31/35 · `after-section` — 17:40 · 0:10
 
 Y para terminar: el día dos. Lo que pasa cuando ya hay diez equipos.
 
-### 33/36 · `lineage` — 19:42 · 0:50
+### 32/35 · `lineage` — 17:40 · 0:50
 
 Linaje aquí no significa linaje de datos. Significa trazabilidad: equipo, modelo, cambio y petición.
 
@@ -462,7 +440,7 @@ El enlace entre los dos es el equipo, y el gateway lo añade a la telemetría po
 
 Y eso se decide una vez, en el formulario, cuando alguien escribe el nombre del equipo. Otra razón para no dejar ese campo en blanco.
 
-### 34/36 · `after` — 19:43 · 1:35
+### 33/35 · `after` — 17:41 · 1:35
 
 Y lo difícil, que casi nadie enseña: la plantilla cambia.
 
@@ -476,7 +454,7 @@ Y elígela con el gate delante: las tres tienen que pasar por el mismo check, o 
 
 Y también es día dos: cerrar el bypass con Azure Policy, mover un proyecto de dev a producción y retirar un modelo del catálogo sin romper a nadie.
 
-### 35/36 · `limits` — 19:45 · 1:15
+### 34/35 · `limits` — 17:43 · 1:15
 
 Y termino con un límite de lo que acabo de enseñar, porque es lo más útil que os puedo dejar.
 
@@ -488,7 +466,7 @@ Un detalle que casi me hace contar una mentira: las comillas escapadas del coman
 
 Detectarlo de verdad exige un test de contrato del consumidor, que es otro fichero y otra conversación. Lo que sí puedo decir: un gate es tan bueno como su dataset. El mío es sintético y lo dice.
 
-### 36/36 · `closing` — 19:46 · 0:30
+### 35/35 · `closing` — 17:44 · 0:30
 
 Un formulario, un gateway y un gate.
 
@@ -507,9 +485,8 @@ El repositorio y la presentación son públicos, están en la última diapositiv
 Marca lo que te saltes **en voz alta** («esto lo dejo para el final / está en el repo») y sigue. Por orden:
 
 1. La anécdota del 504 en `action-code` (20 s).
-2. La demo 2 entera se cuenta en 40 segundos con la diapositiva de la política (3 min).
-3. El capítulo 8 completo menos `closing` (4 min).
-4. La demo 1 (5 min). La demo 3 es **intocable**.
+2. El capítulo 8 completo menos `closing` (4 min).
+3. La demo 1 (5 min). La demo 2 es **intocable**.
 
 Nunca sacrifiques: capítulo 2, capítulo 4 y la demo del gate.
 
@@ -532,7 +509,7 @@ gh workflow run demo-azure.yml --ref main -f action=status
 - El `up` tarda entre 3 y 8 minutos: lánzalo con margen, no en el último minuto.
 - El host del gateway **es nuevo en cada `up`**: copia la URL del run, no de una nota.
 - Si el `up` falla con `FlagMustBeSetForRestore`, la cuenta está en la papelera: se purga en el portal (Azure AI services → Manage deleted resources) o con el workflow, si la identidad tiene el permiso.
-- Abre las pestañas —portal, Azure con el proyecto y Monitoring del gateway, y la PR roja— y refresca la PR: que el último run sea el del árbol que vas a presentar.
+- Abre las pestañas —portal, Azure con el proyecto, y la PR roja— y refresca la PR: que el último run sea el del árbol que vas a presentar.
 
 ## Tres cosas que no se dicen
 
