@@ -104,7 +104,8 @@ export type Slide =
   | (SlideBase & { layout: 'about'; name: string; role: Bi; photo: string; bio: Bi; facts?: Fact[]; tags: string[]; links: Link[] })
   | (SlideBase & { layout: 'journey'; title: Bi; lead?: Bi; trips: Trip[] })
   | (SlideBase & { layout: 'agenda'; title: Bi; lead?: Bi; items: AgendaItem[] })
-  | (SlideBase & { layout: 'event'; title: Bi; date: Bi; name: string; photo: string; zones: Zone[]; site: string })
+  | (SlideBase & { layout: 'banner'; image: string; alt: string })
+  | (SlideBase & { layout: 'event'; title: Bi; date: Bi; name: string; photo: string; zones: Zone[]; site: string; wash?: boolean })
   | (SlideBase & { layout: 'parable'; kicker: Bi; title: Bi; lead?: Bi; cards: ParableCard[]; final: Bi; caption?: Bi })
   | (SlideBase & {
       layout: 'pilot'
@@ -237,8 +238,19 @@ export const talk: Talk = {
       title: bi('Intro', 'Intro'),
       slides: [
         {
+          id: 'banner',
+          layout: 'banner',
+          image: 'shots/event-banner.jpg',
+          alt: 'Azure Cloud Lab banner for the talk, as the event published it',
+          note: bi(
+            'This is the cover the event published, unchanged: let them read it for two seconds before saying anything.\\nThen thank Azure Cloud Lab and Sevilla DotNet by name, and move to the next slide: the colours come back to ours while you say who you are.',
+            'Esta es la portada que publicó el evento, sin tocar: déjales leerla dos segundos antes de decir nada.\\nDespués da las gracias a Azure Cloud Lab y a Sevilla DotNet por su nombre, y pasa a la siguiente: los colores vuelven a los nuestros mientras dices quién eres.',
+          ),
+        },
+        {
           id: 'cover',
           layout: 'event',
+          wash: true,
           title: bi(
             'Azure AI Foundry + Backstage: AI for every project, scalable and governed',
             'Azure AI Foundry + Backstage: IA para cada proyecto, escalable y gobernada',

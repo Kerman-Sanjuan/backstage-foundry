@@ -44,6 +44,7 @@ type AboutSlide = Extract<Slide, { layout: 'about' }>
 type JourneySlide = Extract<Slide, { layout: 'journey' }>
 type AgendaSlide = Extract<Slide, { layout: 'agenda' }>
 type EventSlide = Extract<Slide, { layout: 'event' }>
+type BannerSlide = Extract<Slide, { layout: 'banner' }>
 type ParableSlide = Extract<Slide, { layout: 'parable' }>
 type PilotSlide = Extract<Slide, { layout: 'pilot' }>
 
@@ -1519,7 +1520,7 @@ export function EventLayout({ slide }: { slide: EventSlide; meta: SlideMeta }) {
   const scope = useReveal(false)
   const base = import.meta.env.BASE_URL
   return (
-    <Frame scope={scope} className="slide--event">
+    <Frame scope={scope} className={slide.wash ? 'slide--event slide--event-wash' : 'slide--event'}>
       <div className="event">
         <img className="event-logo rv" src={`${base}brand/azure-cloud-labs.svg`} alt="Azure Cloud Lab" />
         <h1 className="event-title rv">{t(slide.title)}</h1>
@@ -1539,6 +1540,22 @@ export function EventLayout({ slide }: { slide: EventSlide; meta: SlideMeta }) {
         <span className="event-site">{slide.site}</span>
       </div>
       <img className="event-sponsor rv" src={`${base}brand/sevilladotnet.png`} alt="Sevilla DotNet" />
+    </Frame>
+  )
+}
+
+/* ---------------------------------------------------------------- banner --- */
+
+/**
+ * The banner the event published, as it was published. Nothing sits on top of it: the image
+ * already carries the title, the speaker and the time zones, and redrawing them here would
+ * give two versions of the same cover.
+ */
+export function BannerLayout({ slide }: { slide: BannerSlide; meta: SlideMeta }) {
+  const base = import.meta.env.BASE_URL
+  return (
+    <Frame scope={useReveal(false)} className="slide--banner">
+      <img className="banner-img" src={`${base}${slide.image}`} alt={slide.alt} />
     </Frame>
   )
 }
@@ -1582,6 +1599,8 @@ export function SlideView({ slide, meta }: { slide: Slide; meta: SlideMeta }) {
       return <AgendaLayout slide={slide} meta={meta} />
     case 'event':
       return <EventLayout slide={slide} meta={meta} />
+    case 'banner':
+      return <BannerLayout slide={slide} meta={meta} />
     case 'parable':
       return <ParableLayout slide={slide} meta={meta} />
     case 'pilot':

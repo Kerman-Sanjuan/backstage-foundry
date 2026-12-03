@@ -2054,3 +2054,72 @@ html[data-theme='light'] {
   border-radius: 0 calc(var(--su) * 2.4) 0 0;
   background: #fbf9f4;
 }
+
+/* -- the published banner, and the wash into our palette ------------------- */
+
+/* Slide 1 is the banner the event published: the image, at full bleed, nothing on top. */
+.slide--banner .deck {
+  padding: 0;
+  background: #06090f;
+}
+
+.banner-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+ * Slide 2 is the step from that palette to ours. The banner is deep blue and rack red; the deck
+ * is gruvbox. The gradient carries one into the other and the shift does the moving, so the eye
+ * follows the colour instead of finding a new deck on the next click.
+ */
+.slide--event-wash .deck {
+  overflow: hidden;
+  isolation: isolate;
+  /* The gradient is the background now: the element's own radial fills would sit on top of a
+     negative-z pseudo and hide it. */
+  background: none;
+}
+
+.slide--event-wash .deck::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    118deg,
+    #061529 0%,
+    #0c3c70 10%,
+    #8e1a22 22%,
+    #a3232a 30%,
+    #5a2f28 42%,
+    #332c27 55%,
+    #2f2925 68%,
+    #3c3836 100%
+  );
+  background-size: 260% 140%;
+  background-position: 0% 50%;
+  animation: palette-wash 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
+}
+
+/* Left end first (the banner's blue and red), right end last (gruvbox): the colour arrives at
+   the deck while the slide is on screen. */
+@keyframes palette-wash {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide--event-wash .deck::before {
+    animation: none;
+    background-position: 100% 50%;
+  }
+}
