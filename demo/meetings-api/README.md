@@ -52,7 +52,17 @@ make example
 `/openai/v1/chat/completions` when it is not there. The key is a secret: `.env` is ignored
 by git, never commit it.
 
-Read the key without putting it in a file:
+Read the key from Key Vault, where the platform template leaves it:
+
+```bash
+az keyvault secret show \
+  --vault-name <vault> \
+  --name aigateway-<project> \
+  --query value -o tsv
+```
+
+Paste that value into `AI_GATEWAY_KEY` in `.env`. Read it straight from the gateway only if
+you are debugging the platform:
 
 ```bash
 az rest --method post \

@@ -15,3 +15,13 @@ model_capacity  = 1
 key_expiration  = "2026-12-10T23:00:00Z"
 teams           = ["team-a", "team-b"]
 budget_amount   = 10
+
+# Object IDs, not client IDs. The writer is the Backstage identity that runs
+# keyvault:ensure-secret. The OIDC app used by the demo pipelines is
+# a51700e2-dc48-461b-adc3-418de18f9586; add the Backstage runtime identity too
+# if it is a different app registration.
+keyvault_writer_principal_ids = ["a51700e2-dc48-461b-adc3-418de18f9586"]
+
+# The team group that opens the secret in the portal and pastes it into the app.
+# Leave empty until the group exists; add its object ID here.
+keyvault_reader_principal_ids = []

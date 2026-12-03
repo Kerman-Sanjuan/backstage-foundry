@@ -36,6 +36,17 @@ What it demonstrates is the shape of the boundary, not a deployable module:
 - the gateway is a separate resource, so a team can be given a project without being given
   the ability to spend without limit
 
+## The key
+
+`aigateway:ensure-key` creates the runtime key; `keyvault:ensure-secret` reads it and writes
+it to Key Vault as `aigateway-<project>`. The template returns the secret URI, never the
+value.
+
+The Backstage backend must register `createKeyVaultSecretAction`, install
+`@azure/keyvault-secrets`, and set `KEYVAULT_URL`; its identity needs
+`Key Vault Secrets Officer`. The team group that opens the secret needs
+`Key Vault Secrets User`.
+
 ## Updating generated repositories
 
 The hard part nobody demos. A template that generates twenty repositories and cannot update

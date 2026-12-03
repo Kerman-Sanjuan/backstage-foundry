@@ -68,7 +68,20 @@ data and never touches its lifecycle. `destroy` takes the resources out and leav
 | the state storage account | Storage Blob Data Contributor | read and write the state file |
 
 `Owner` on the group, not on the subscription: the pipeline never needs to see anything else,
-and there is no group for it to create. `Microsoft.ApiManagement` and `Microsoft.CognitiveServices`
+and there is no group for it to create.
+
+### Key Vault
+
+Terraform creates `kv-<suffix>` with RBAC. Set:
+
+- `keyvault_writer_principal_ids`: the Backstage identity that runs `keyvault:ensure-secret`
+  (and the OIDC app if a pipeline writes). It gets `Key Vault Secrets Officer`.
+- `keyvault_reader_principal_ids`: the team group that opens the secret. It gets
+  `Key Vault Secrets User`.
+
+`terraform output keyvault_url` is the `KEYVAULT_URL` the Backstage backend needs.
+
+`Microsoft.ApiManagement` and `Microsoft.CognitiveServices`
 are registered once per subscription by `bootstrap.sh` (`az provider register`).
 
 ## One-time setup

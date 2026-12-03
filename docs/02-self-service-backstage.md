@@ -59,6 +59,11 @@ Be explicit about this, because it is the honest answer to "why not just install
 That action is ~80 lines. It is in `platform/backstage/template/actions/`. Saying "we wrote
 eighty lines" is more credible than implying a plugin exists.
 
+The gateway key is not returned to the template. A second action, `keyvault:ensure-secret`,
+reads it and writes `aigateway-<project>` to Key Vault. The template links to the secret,
+never to the value: the team reads it with `Key Vault Secrets User` and pastes it into the
+app, or the app reads it with a managed identity later.
+
 ## Cost of the boundary
 
 A template is a product: it needs an owner, a version, a changelog and a way to update the
