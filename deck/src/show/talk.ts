@@ -1080,32 +1080,13 @@ export const talk: Talk = {
           ),
         },
         {
-          id: 'gate',
-          layout: 'code',
-          title: bi('The gate fits in eight lines', 'El gate cabe en ocho líneas'),
-          lead: bi('A metric is above its floor or below it. There is no "review later".', 'Una métrica está por encima de su mínimo o por debajo. No existe "lo miramos luego".'),
-          code: {
-            title: bi('evals/thresholds.yaml', 'evals/thresholds.yaml'),
-            lines: [
-              'dataset: dataset.jsonl',
-              'evaluators:',
-              '  schema_valid:     { min: 1.00 }',
-              '  decisions_recall: { min: 0.80 }',
-              '  owner_accuracy:   { min: 0.75 }',
-              '  invented_owners:  { max: 0 }',
-            ],
-            highlight: [5],
-          },
-          note: bi(
-            'Four deterministic metrics. No LLM judge in the merge path: a required check must be reproducible.\ninvented_owners is a count with threshold zero: an average over twenty cases hides an invented name.\nRequired in main, or it is a comment. Latency and cost are reported, not gated.\nThe gate only runs on PRs that touch agent or evals.',
-            'Cuatro métricas deterministas. Sin juez LLM en el merge: un check requerido tiene que ser reproducible.\ninvented_owners es un conteo con umbral cero: una media sobre veinte casos esconde un nombre inventado.\nRequerido en main, o es un comentario. La latencia y el coste se reportan, no bloquean.\nEl gate solo se ejecuta en las PR que tocan agent o evals.',
-          ),
-        },
-        {
           id: 'gate-fail',
           layout: 'code',
           title: bi('A cheaper prompt, and the gate says no', 'Un prompt más barato, y el gate dice que no'),
-          lead: bi('Branch demo/gate-fails. Two metrics fall below their floor.', 'Rama demo/gate-fails. Dos métricas caen bajo su mínimo.'),
+          lead: bi(
+            'Four metrics with a floor, no LLM judge in the merge path. On this branch, two are below it.',
+            'Cuatro métricas con un mínimo, sin juez LLM en el merge. En esta rama, dos se quedan por debajo.',
+          ),
           code: {
             title: bi('demo/gate-fails · exit 1', 'demo/gate-fails · exit 1'),
             lines: [
@@ -1123,8 +1104,8 @@ export const talk: Talk = {
             highlight: [2, 4, 8],
           },
           note: bi(
-            'Real output from the demo/gate-fails branch. The fixtures are synthetic (the repo was built without an Azure subscription): they prove the gate works, not that a model works. Say so.\nNext: the demo, in the browser.',
-            'Salida real de la rama demo/gate-fails. Los fixtures son sintéticos (el repo se construyó sin suscripción de Azure): demuestran que el gate funciona, no que un modelo funcione. Dilo.\nLo siguiente: la demo, en el navegador.',
+            'A required check has to be reproducible: these four metrics are deterministic and invented_owners is a count, not a score.\nReal output from the demo/gate-fails branch. The fixtures are synthetic (the repo was built without an Azure subscription): they prove the gate works, not that a model works. Say so.\nNext: the demo, in the browser.',
+            'Un check requerido tiene que ser reproducible: las cuatro métricas son deterministas e invented_owners es un conteo, no una nota.\nSalida real de la rama demo/gate-fails. Los fixtures son sintéticos (el repo se construyó sin suscripción de Azure): demuestran que el gate funciona, no que un modelo funcione. Dilo.\nLo siguiente: la demo, en el navegador.',
           ),
         },
         {
