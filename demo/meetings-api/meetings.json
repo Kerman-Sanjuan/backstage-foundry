@@ -1,0 +1,12 @@
+[
+  {
+    "id": "c01",
+    "topic": "Incident review: orders API outage",
+    "transcript": "Marta: Repasemos la caída de ayer, 40 minutos de errores 500 en el endpoint de pedidos.\nJavier: La causa fue el pool de conexiones agotado tras desplegar el cambio de ORM.\nLucía: Los dashboards no avisaron hasta que llegaron los tickets, 12 minutos después.\nDiego: Propongo bajar el máximo de conexiones y añadir una alerta al 80% de uso.\nMarta: De acuerdo, bajamos el pool a 20 y la alerta a 80%.\nSergio: La alerta la configuro yo hoy.\nMarta: Y el cambio de ORM lo revertimos definitivamente, no lo reintentamos este trimestre.\nElena: Escribo el postmortem en el repositorio de incidentes mañana.\nDiego: Falta añadir el test de carga al pipeline, lo hago yo esta semana."
+  },
+  {
+    "id": "c02",
+    "topic": "Sprint planning",
+    "transcript": "Lucía: Para el sprint que empieza el lunes tenemos tres cosas comprometidas.\nJavier: La integración con el proveedor de pagos y el rediseño del panel.\nNerea: Yo no puedo con el rediseño entero, solo la primera pantalla.\nLucía: Entonces el rediseño se queda en la primera pantalla y el resto al siguiente sprint.\nDiego: La integración necesita credenciales del proveedor y no las tenemos.\nMarta: Las pido yo al proveedor esta tarde.\nLucía: Y dejamos la deuda del pipeline de tests fuera del sprint.\nJavier: Vale, pero la estimo para poder priorizarla."
+  }
+]

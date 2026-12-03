@@ -24,7 +24,7 @@ wrong, not the layout.
 `note` is the speaker's page: the presenter window (key `P`) shows it, one
 bullet per line. It never appears on stage.
 
-## The fourteen layouts
+## The layouts
 
 | Layout | Use it for | Fields |
 |---|---|---|
@@ -40,6 +40,8 @@ bullet per line. It never appears on stage.
 | `closing` | thanks, links, the deck address | `title`, `lead`, `links[{ label, value }]`, `byline`, `role` |
 | `diagram` | boxes and arrows on a 160 by 60 canvas | `title`, `lead`, `nodes[{ id, x, y, w, h, label, sub, tone, accent }]`, `edges[{ from, to, fromSide, toSide, label, tone, dashed }]`, `caption` |
 | `story` | two lanes animated at once: the same task without and with the platform | `title`, `lead`, `lanes[2]{ name, pace, steps[{ label, wait }], result }` |
+| `parable` | an adoption story: app cards multiply around one shared model, then the late fence | `kicker`, `title`, `lead`, `cards[{ label, tag }]`, `final`, `caption` |
+| `pilot` | the first app before the queue: one clean path, five steps, then the teams line up | `kicker`, `title`, `lead`, `app`, `steps`, `queue`, `ask`, `count`, `final`, `caption` |
 | `demo` | a live demo: where to look, in order | `title`, `lead`, `stops[{ where, text }]`, `fallback` |
 | `screenshot` | a real screen in a browser frame, with numbered pins | `title`, `lead`, `image` (in `public/`), `url`, `callouts[{ x, y, title, text }]` |
 

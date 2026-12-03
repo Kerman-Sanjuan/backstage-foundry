@@ -7,7 +7,7 @@
  */
 import { defineChapter, defineScene, defineShow } from '@/engine/define'
 import type { ActorDef, ChoreographyDef } from '@/world/actors'
-import { SlideView, type SlideMeta } from './layouts'
+import { PARABLE_SECONDS, PILOT_SECONDS, SlideView, type SlideMeta } from './layouts'
 import { talk, titleOf, type Slide } from './talk'
 
 const allSlides = talk.chapters.flatMap((chapter) => chapter.slides)
@@ -18,7 +18,12 @@ const positionOf = new Map(allSlides.map((slide, i) => [slide.id, i + 1]))
  * Seconds a slide takes to play, per layout. The default stop is 1.1 s, which is right for text and far too
  * fast for a diagram that draws its lines one by one. Animated layouts play at a constant speed.
  */
-const PLAY: Partial<Record<Slide['layout'], number>> = { diagram: 5, story: 5 }
+const PLAY: Partial<Record<Slide['layout'], number>> = {
+  diagram: 5,
+  story: 5,
+  parable: PARABLE_SECONDS,
+  pilot: PILOT_SECONDS,
+}
 
 /** The journey halts halfway: the first walk plays alone, and the second one waits for a click. */
 function stopsFor(slide: Slide) {

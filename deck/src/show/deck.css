@@ -775,6 +775,343 @@ html[data-theme='light'] {
 }
 
 
+/* -- parable: adoption before governance --------------------------------- */
+
+.parable-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--su) * 4);
+  align-items: start;
+}
+
+.parable-head .kicker {
+  margin: 0 0 calc(var(--su) * 1.1);
+}
+
+.parable-head .title {
+  max-width: 30ch;
+}
+
+.parable-meter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: calc(var(--su) * 17);
+  padding-top: calc(var(--su) * 0.2);
+  text-align: right;
+}
+
+.parable-meter-count {
+  display: inline-grid;
+  font: 600 calc(var(--su) * 4.6) / 1 var(--font-mono);
+  letter-spacing: -0.04em;
+  color: var(--dk-clay);
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-count {
+  grid-area: 1 / 1;
+}
+
+.pl-count--4,
+.pl-count--10 {
+  opacity: 0;
+}
+
+.parable-meter-unit {
+  margin-top: calc(var(--su) * 0.5);
+  font: 500 calc(var(--su) * 1.25) / 1 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dk-faint);
+}
+
+.parable-meter-rule {
+  margin-top: calc(var(--su) * 1.4);
+  font: 500 calc(var(--su) * 1.3) / 1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--dk-clay);
+  opacity: 0;
+}
+
+.parable-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin-top: calc(var(--su) * 1.4);
+}
+
+.parable-body svg {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.pl-card,
+.pl-model {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.pl-card rect {
+  fill: var(--dk-card);
+  stroke: var(--dk-line-strong);
+  stroke-width: 0.3;
+}
+
+.pl-card--first rect {
+  fill: color-mix(in srgb, var(--dk-clay) 10%, var(--dk-card));
+  stroke: var(--dk-clay);
+}
+
+.pl-card-name {
+  font: 500 2.7px var(--font-sans);
+  fill: var(--dk-fg);
+}
+
+.pl-card-tag {
+  font: 400 1.75px var(--font-mono);
+  fill: var(--dk-faint);
+  letter-spacing: 0.02em;
+}
+
+.pl-card--first .pl-card-tag {
+  fill: var(--dk-clay);
+}
+
+.pl-card .dg-glyph path {
+  fill: var(--dk-faint);
+}
+
+.pl-card--first .dg-glyph path {
+  fill: var(--dk-clay);
+}
+
+.pl-line {
+  fill: none;
+  stroke: var(--dk-line-strong);
+  stroke-width: 0.35;
+}
+
+.pl-line--first {
+  stroke: var(--dk-clay);
+}
+
+.pl-fence {
+  opacity: 0;
+}
+
+.pl-fence rect {
+  fill: none;
+  stroke: var(--dk-clay);
+  stroke-width: 0.35;
+  stroke-dasharray: 1.6 1.2;
+  opacity: 0.65;
+}
+
+.pl-fence-label {
+  font: 500 1.8px var(--font-mono);
+  fill: var(--dk-clay);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  paint-order: stroke;
+  stroke: var(--dk-bg);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.pl-model rect {
+  fill: color-mix(in srgb, var(--dk-sage) 12%, var(--dk-card));
+  stroke: var(--dk-sage);
+  stroke-width: 0.3;
+}
+
+.pl-model-name {
+  font: 500 2.8px var(--font-sans);
+  fill: var(--dk-fg);
+}
+
+.pl-model-sub {
+  font: 400 1.7px var(--font-mono);
+  fill: var(--dk-muted);
+  letter-spacing: 0.02em;
+}
+
+.parable-final {
+  flex: none;
+  margin-top: calc(var(--su) * 1.6);
+  padding-top: calc(var(--su) * 1.6);
+  border-top: 1px solid var(--dk-line-strong);
+  opacity: 0;
+}
+
+.parable-final-text {
+  margin: 0;
+  max-width: 44ch;
+  font: 400 calc(var(--su) * 3.4) / 1.18 var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--dk-fg);
+  text-wrap: balance;
+}
+
+.parable-caption {
+  margin: calc(var(--su) * 1.1) 0 0;
+  font: 500 calc(var(--su) * 1.55) / 1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--dk-muted);
+  opacity: 0;
+}
+
+/* -- pilot: the first app, before the queue ------------------------------ */
+
+.pilot-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin-top: calc(var(--su) * 1.4);
+}
+
+.pilot-body svg {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.pilot-meter-note {
+  margin-top: calc(var(--su) * 1.2);
+  font: 500 calc(var(--su) * 1.3) / 1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--dk-sage);
+  opacity: 0;
+}
+
+.pilot-app,
+.pilot-model {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.pilot-app rect {
+  fill: color-mix(in srgb, var(--dk-clay) 12%, var(--dk-card));
+  stroke: var(--dk-clay);
+  stroke-width: 0.35;
+}
+
+.pilot-app-name {
+  font: 500 3.4px var(--font-sans);
+  fill: var(--dk-fg);
+}
+
+.pilot-app-sub {
+  font: 400 1.9px var(--font-mono);
+  fill: var(--dk-muted);
+  letter-spacing: 0.02em;
+}
+
+.pilot-pill {
+  fill: color-mix(in srgb, var(--dk-clay) 18%, var(--dk-card));
+  stroke: var(--dk-clay);
+  stroke-width: 0.25;
+}
+
+.pilot-pill-text {
+  font: 600 1.6px var(--font-mono);
+  fill: var(--dk-clay);
+  text-anchor: middle;
+  letter-spacing: 0.08em;
+}
+
+.pilot-done {
+  fill: var(--dk-sage);
+}
+
+.pilot-done-mark {
+  fill: none;
+  stroke: var(--dk-bg);
+  stroke-width: 0.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pilot-line {
+  fill: none;
+  stroke: var(--dk-faint);
+  stroke-width: 0.45;
+}
+
+.pilot-step circle {
+  fill: var(--dk-bg);
+  stroke: var(--dk-sage);
+  stroke-width: 0.3;
+}
+
+.pilot-step-mark {
+  fill: none;
+  stroke: var(--dk-sage);
+  stroke-width: 0.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pilot-step-label {
+  font: 500 1.7px var(--font-mono);
+  fill: var(--dk-muted);
+  text-anchor: middle;
+  letter-spacing: 0.04em;
+}
+
+.pilot-model rect {
+  fill: color-mix(in srgb, var(--dk-sage) 12%, var(--dk-card));
+  stroke: var(--dk-sage);
+  stroke-width: 0.3;
+}
+
+.pilot-model-name {
+  font: 500 2.8px var(--font-sans);
+  fill: var(--dk-fg);
+}
+
+.pilot-model-sub {
+  font: 400 1.7px var(--font-mono);
+  fill: var(--dk-muted);
+  letter-spacing: 0.02em;
+}
+
+.pilot-team-chip rect {
+  fill: var(--dk-card);
+  stroke: var(--dk-line-strong);
+  stroke-width: 0.3;
+}
+
+.pilot-team-chip text {
+  font: 500 1.6px var(--font-mono);
+  fill: var(--dk-muted);
+  text-anchor: middle;
+  letter-spacing: 0.02em;
+}
+
+.pilot-branch {
+  fill: none;
+  stroke: var(--dk-clay);
+  stroke-width: 0.3;
+  stroke-dasharray: 1.2 1;
+  opacity: 0.55;
+}
+
+.pilot-ask {
+  font: 500 1.9px var(--font-mono);
+  fill: var(--dk-clay);
+  text-anchor: middle;
+  letter-spacing: 0.04em;
+  paint-order: stroke;
+  stroke: var(--dk-bg);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
 /* -- diagram ------------------------------------------------------------- */
 
 .diagram {
@@ -1516,6 +1853,10 @@ html[data-theme='light'] {
   margin: calc(var(--su) * 2.2) 0 0;
   padding: 0;
   list-style: none;
+}
+
+.agenda--six {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
 }
 
 .agenda-item {
