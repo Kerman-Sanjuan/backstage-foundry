@@ -54,6 +54,7 @@ lost control of egress and identity.
 | Decision | Decided by | Why there |
 |---|---|---|
 | Which model may be used | platform team, in the catalog | it is a cost and compliance decision |
+| How a model becomes available | platform team, by form | see [06](06-model-catalog.md) |
 | Which prompt a team writes | the team, in the repo | it is their domain knowledge |
 | Whether a change may merge | the pipeline, deterministically | see [04](04-the-gate.md) |
 | Which environment exists | platform team, by template | environments are infrastructure |
