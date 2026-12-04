@@ -45,6 +45,7 @@ The talk spends ten minutes on this table. It is the whole argument.
 platform/      what the platform team owns (template, IaC, gateway policy)
 demo/          one instance of the golden path, with the gate running
 docs/          the reference architecture, one decision per file
+skills/        one procedure per recurring job, for whoever runs this repository
 ```
 
 `platform/` versus `demo/` is not folder hygiene. It is the boundary the talk is about:
